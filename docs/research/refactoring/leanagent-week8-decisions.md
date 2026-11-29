@@ -52,3 +52,7 @@
 - [오프라인 발표자료](leanagent-week8-direction.html): 목표·협업 방식·저장소 운영에 대한 당시 논의 자료.
 - [11월 22일 업무 정리 원문](evidence/week8-direction/weekly-tasks-2026-11-22.html): 공통 활동, 개인별 담당과 일정.
 - [원본 위치와 파일 해시](evidence/week8-direction/provenance.json).
+
+## 후속 기획 · 2026-11-29
+
+- [문맥 조회 파일럿](../../wiki/context-loading.md): `AGENTS.md`와 LLM 위키를 이용하는 협업 방식, 문맥 제공 방식과 지침의 효과를 비교하는 벤치마크 계획.
