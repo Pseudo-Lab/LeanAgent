@@ -27,6 +27,7 @@
 
 ## 개발과 운영
 
+- [LLM 위키](wiki/README.md): 기여자와 에이전트가 작업에 필요한 안내·연구·실험 원본을 찾는 목차.
 - [Arena 개발·실험·운영 가이드 (HTML)](research/refactoring/arena-guide.html): 에이전트 개발 개요, 환경 고정·검증, 대시보드 운영, 데이터 출처와 재현성 실험.
 - [8주차 운영 방향과 후속 활동](research/refactoring/leanagent-week8-decisions.md): Mathematics in Lean 번역, 커뮤니티 기여 절차, 저장소별 역할과 개인별 연구 담당.
 - [SMGA 대회 제출 보고서 (PDF)](https://github.com/Pseudo-Lab/SMGA/blob/main/docs/report/21_SMGA_A_Lean_Proof_Refactori.pdf).
