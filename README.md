@@ -104,16 +104,21 @@ Explore → Design → Build → Test → Improve → Share
 
 - 🔗 Repository: [Pseudo-Lab/LeanAgent](https://github.com/Pseudo-Lab/LeanAgent)
 - 📚 Documents: [문서·모임 자료 목차](docs/README.md)
-- 🧪 Experiments: `TBD`
-- 📝 Technical Report: `TBD`
+- 🧪 Experiments: [Refactoring 연구·실험 자료](docs/research/refactoring/README.md) · [검증·수리 연구](docs/research/verification-repair/README.md)
+- 📝 Technical Report: [Lean Refactor Arena 제출 보고서 (PDF)](https://github.com/Pseudo-Lab/SMGA/blob/main/docs/report/21_SMGA_A_Lean_Proof_Refactori.pdf)
 
 ### 📝 주요 기록
 
 | Date | Content | Link |
 | --- | --- | --- |
-| 2026.10.04 | 프로젝트 킥오프 | `TBD` |
-| 2026.11.08 | Lean Refactor Arena 제출 | `TBD` |
-| 2026.11.22 | 오프라인 회고와 프로젝트 운영·번역·담당 배분 | [Week 8 자료와 결정 사항](docs/meetings/2026-11-22-direction/README.md) |
+| 2026.10.04 | 프로젝트 킥오프와 Lean 환경 구성 | [Week 1 · OT 발표자료](docs/meetings/2026-10-04-ot/index.html) |
+| 2026.10.11 | Warm-up 문제 연구와 논문·학습 조사 | [Week 2 발표자료 모음](docs/meetings/2026-10-11-week2/README.md) |
+| 2026.10.18 | 역할 분담과 구조·전략·검증·수리 실험 | [Week 3 발표자료 모음](docs/meetings/2026-10-18-week3/README.md) |
+| 2026.10.25 | 하네스 구축과 증명 최적화·검증·수리 실험 | [Week 4 발표자료 모음](docs/meetings/2026-10-25-week4/README.md) |
+| 2026.11.01 | 공통 하네스·웜업 재검증·전략과 탐색 비교 | [Week 5 팀 실험 발표자료](docs/research/refactoring/arena-week5-experiments.html) |
+| 2026.11.08 | 본선 60문제 통합·분담 실험과 제출 기록 | [Week 6 팀 실험 발표자료](docs/research/refactoring/arena-week6-experiments.html) |
+| 2026.11.15 | Week 7 휴식 | — |
+| 2026.11.22 | 오프라인 회고와 프로젝트 운영·번역·담당 배분 | [Week 8 발표자료](docs/research/refactoring/leanagent-week8-direction.html) · [결정 사항](docs/research/refactoring/leanagent-week8-decisions.md) |
 | 2027.01.03 | 최종 발표 및 오픈소스 릴리스 | `TBD` |
 
 ## 👥 함께할 분들
