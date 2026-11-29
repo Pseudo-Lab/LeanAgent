@@ -103,6 +103,7 @@ Explore → Design → Build → Test → Improve → Share
 ### 🔗 결과물
 
 - 🔗 Repository: [Pseudo-Lab/LeanAgent](https://github.com/Pseudo-Lab/LeanAgent)
+- 📚 Documents: [문서·모임 자료 목차](docs/README.md)
 - 🧪 Experiments: `TBD`
 - 📝 Technical Report: `TBD`
 
@@ -112,6 +113,7 @@ Explore → Design → Build → Test → Improve → Share
 | --- | --- | --- |
 | 2026.10.04 | 프로젝트 킥오프 | `TBD` |
 | 2026.11.08 | Lean Refactor Arena 제출 | `TBD` |
+| 2026.11.22 | 오프라인 회고와 프로젝트 운영·번역·담당 배분 | [Week 8 자료와 결정 사항](docs/meetings/2026-11-22-direction/README.md) |
 | 2027.01.03 | 최종 발표 및 오픈소스 릴리스 | `TBD` |
 
 ## 👥 함께할 분들

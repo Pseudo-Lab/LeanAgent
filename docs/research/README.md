@@ -14,6 +14,11 @@
 | `Verifier-guided Agent` | 정소미 · 박성호 | [verifier-guided-agent](verifier-guided-agent/README.md) |
 | 검증·수리 설계·구현·실험 | 손지연 | [verification-repair](verification-repair/README.md): Week 3 초기 검증 / Week 4 구현·15문제 실험 |
 
+## 프로젝트 운영과 공통 활동
+
+- [Week 8 오프라인 발표자료 (HTML)](refactoring/leanagent-week8-direction.html): 대회 이후 목표, 협업 방식과 저장소 운영 방향.
+- [Week 8 모임 결정 사항](refactoring/leanagent-week8-decisions.md): Mathematics in Lean 번역, 커뮤니티 기여 절차, 저장소별 역할, 개인별 연구와 당시 정한 일정.
+
 ## 문제 연구
 
 - [Week 6 팀 실험 공유 (HTML)](refactoring/arena-week6-experiments.html): 2026-11-02~11-08의 본선 환경, Scout–Merger 조건 비교, 전략 Bank, 담당 문제 검증, 최종 코드와 후속 검증.

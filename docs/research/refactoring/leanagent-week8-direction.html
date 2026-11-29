@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeanAgent · 11월 22일 프로젝트 회의</title>
+<style>
+:root{--ink:#202735;--muted:#687184;--line:#e4e7ee;--accent:#6252cc;--soft:#f1effb;--sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#edf0f5;color:var(--ink);font-family:var(--sans)}button,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--accent)}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.toolbar{height:64px;padding:0 28px;background:white;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:750}.brand span{font-size:14px;font-weight:400;margin-left:16px;color:var(--muted)}.tools{display:flex;align-items:center;gap:12px}.tools button,.pager button{border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);padding:9px 15px;font-size:14px}.save-status{font-size:13px;color:var(--muted)}.viewport{height:calc(100dvh - 120px);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}.frame{position:relative;flex:none}.stage{position:absolute;inset:0 auto auto 0;transform-origin:top left;width:1600px;height:900px;background:white;box-shadow:0 8px 45px #24304914}.slide{display:none;width:1600px;height:900px;padding:56px 76px 60px;background:white}.slide.active{display:block}.heading{display:flex;justify-content:space-between;align-items:baseline;gap:30px}.heading h1{font-size:51px;letter-spacing:-2px;line-height:1.25;margin:0 0 14px}.date{color:var(--muted);font-size:20px;white-space:nowrap}.subtitle{font-size:24px;color:var(--muted);margin:0 0 26px;line-height:1.5}.goal{font-size:27px;margin:0 0 32px;padding:18px 0 21px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);letter-spacing:-.5px}.goal strong{color:var(--accent)}.columns{display:grid;grid-template-columns:1.14fr 1fr;gap:52px}.right{border-left:1px solid var(--line);padding-left:42px}h2{font-size:29px;margin:0 0 18px;letter-spacing:-.6px}h2 small{font-size:19px;font-weight:400;color:var(--muted);margin-left:12px}.plan{border-collapse:collapse;width:100%;table-layout:fixed}.plan th{font-size:17px;color:var(--muted);font-weight:500;text-align:left;padding:0 0 11px}.plan td{border-top:1px solid var(--line);padding:13px 0;vertical-align:top;font-size:22px;line-height:1.35}.plan td:first-child{width:108px;color:var(--accent);font-size:20px;font-variant-numeric:tabular-nums}.plan td small{display:block;color:var(--muted);font-size:16px;margin-top:4px}.plan td strong{font-size:22px;font-weight:650}.plan td p{margin:5px 0 0;font-size:19px;color:#515c70;line-height:1.4}.plan .today td{background:var(--soft)}.plan .today td:first-child{padding-left:10px}.goals{margin:0;padding-left:25px}.goals li{padding-left:5px;font-size:23px;line-height:1.45;margin:0 0 17px}.goals li::marker{color:var(--accent)}.direction{margin-top:26px;border-top:1px solid var(--line);padding-top:23px}.source{position:absolute;bottom:25px;left:76px;right:76px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:16px}.source a{color:var(--muted);text-decoration:none}.controls{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:white;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.pager{display:flex;align-items:center;gap:20px}.pager button:disabled{opacity:.35;cursor:default}.pager output{min-width:42px;text-align:center;color:var(--ink)}
+.subtitle{margin-bottom:18px}.goal{padding:12px 0 14px;margin-bottom:20px;font-size:25px}.plan td{padding:8px 0;font-size:20px;line-height:1.2}.plan td strong{font-size:20px}.plan td p{font-size:17px;line-height:1.3;margin-top:4px}.plan td:first-child{font-size:19px}.goals li{font-size:22px;margin-bottom:14px}.direction{margin-top:20px;padding-top:18px}
+
+.slide{position:relative}.past-plan{max-width:1370px}.past-plan .plan td{padding:8px 0}.past-plan .plan td strong{font-size:23px}.past-plan .plan td p{display:inline;font-size:21px;margin-left:24px}.past-plan .plan td:first-child{width:130px}.past-plan .plan td small{display:inline;margin-left:13px}.discussion-invite h2{font-size:33px;color:var(--accent);margin-bottom:17px}.discussion-invite p{font-size:25px;line-height:1.65;color:var(--muted);margin:0}.discussion-invite strong{font-weight:600;color:var(--ink)}
+.reflection-columns{display:grid;grid-template-columns:1fr 1fr;gap:58px;margin-top:58px}.conversation h2{font-size:31px}.reflection-columns p{font-size:28px;line-height:1.65;margin:20px 0}.reflection-columns .statement{font-size:37px;line-height:1.55;letter-spacing:-1px;margin:26px 0}.statement strong{color:var(--accent);font-weight:700}.reflection-columns .ownership{font-size:25px;color:var(--accent);margin-top:24px}.talk-prompt{position:absolute;left:76px;right:76px;bottom:109px;border-top:2px solid var(--accent);padding-top:23px}.talk-prompt h2{font-size:34px;color:var(--accent);margin:0 0 12px}.talk-prompt p{font-size:25px;margin:0;line-height:1.6}.candidate-list{margin-top:38px}.candidate-list section{display:grid;grid-template-columns:480px 1fr;gap:35px;border-top:1px solid var(--line);padding:27px 0}.candidate-list h2{font-size:30px;margin:0 0 9px}.candidate-list span{font-size:21px;color:var(--muted)}.candidate-list p{font-size:31px;line-height:1.5;margin:0}.candidate-list small{display:block;font-size:23px;color:var(--muted);margin-top:8px}.next-season{margin-top:65px}
+
+
+.cover{padding-top:95px}.cover-date{font-size:25px;color:var(--accent);margin:0 0 60px}.cover h1{font-size:112px;line-height:1.16;letter-spacing:-4px;margin:0 0 30px;font-weight:750}.cover-subtitle{font-size:43px;color:var(--accent);margin:0 0 42px}.cover-note{font-size:28px;line-height:1.7;color:var(--muted);margin:0}.source{gap:25px}.source>span:nth-last-child(2){margin-left:auto}.page-number{font-variant-numeric:tabular-nums;min-width:65px;text-align:right}
+.agenda-list{margin-top:44px}.agenda-list section{display:grid;grid-template-columns:95px 1fr;border-top:1px solid var(--line);padding:26px 0;gap:18px}.agenda-list section>span{color:var(--accent);font-size:36px}.agenda-list h2{font-size:36px;margin-bottom:12px}.agenda-list p{font-size:27px;color:var(--muted);margin:0;line-height:1.5}
+.repo-list{margin-top:34px}.repo-list section{display:grid;grid-template-columns:460px 1fr;gap:35px;border-top:1px solid var(--line);padding:29px 0}.repo-list h2{font-size:31px;margin:0 0 10px;line-height:1.3}.repo-list h2 a{text-decoration:none;color:var(--ink)}.repo-list span{font-size:21px;color:var(--muted)}.repo-list h3{font-size:29px;margin:0 0 12px}.repo-list p{font-size:24px;line-height:1.55;margin:0;color:#515c70}.repo-list .open-question{font-size:23px;color:var(--accent);margin-top:13px;font-weight:600}
+.refactor-list,.task-list{margin-top:35px}.refactor-list section,.task-list section{border-top:1px solid var(--line);padding:13px 0}.refactor-list h2,.task-list h2{font-size:31px;margin:0 0 10px}.refactor-list p,.task-list p{font-size:25px;color:var(--muted);line-height:1.5;margin:0}
+
+@media(max-width:600px){.toolbar{padding:0 12px}.brand span,.save-status,.keyboard{display:none}.tools{gap:6px}.tools button{padding:8px}.controls{padding:0 14px}.viewport{padding:8px}}
+@media print{@page{size:1600px 900px;margin:0}body{background:white}.toolbar,.controls{display:none}.viewport,.frame{display:block!important;height:auto!important;width:auto!important;padding:0;overflow:visible}.stage{position:static;transform:none!important;width:1600px;height:auto;box-shadow:none}.slide{display:block!important;width:1600px;height:900px;position:relative;break-after:page}.slide:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<header class="toolbar"><div class="brand">LeanAgent<span>11월 22일 프로젝트 회의</span></div><div class="tools"><button id="fullscreen">전체화면</button><button id="print">인쇄</button></div></header>
+<main class="viewport"><div class="frame"><div class="stage">
+
+<section class="slide cover active" id="page-1" aria-labelledby="cover-title">
+ <p class="cover-date">2026.11.22 · 가짜연구소 13기</p>
+ <h1 id="cover-title">LeanAgent<br>프로젝트 회의</h1>
+ <p class="cover-subtitle">앞으로의 목표와 함께 일하는 방식</p>
+ <p class="cover-note">지금까지를 돌아보고,<br>다음에 집중할 일과 각자의 기여를 함께 정합니다.</p>
+ <footer class="source"><span>LeanAgent</span><span>오늘의 회의</span></footer>
+</section>
+<section class="slide conversation" id="page-2" aria-labelledby="agenda-title" hidden>
+ <div class="heading"><h1 id="agenda-title">오늘 함께 이야기할 내용</h1><span class="date">2026.11.22</span></div>
+ <p class="subtitle">목표를 논의하고, 저장소의 역할을 공유한 뒤 오늘 할 일을 정합니다</p>
+ <div class="agenda-list">
+ <section><span>01</span><div><h2>프로젝트의 목표와 협업 방식</h2><p>기존 계획 회고, 앞으로 집중할 목표, 구체적인 역할과 기여</p></div></section>
+ <section><span>02</span><div><h2>기존 저장소 관리 방향 공유</h2><p>LeanAgent, LeanAgent-LeanRefactorArena, SMGA의 역할과 정리 방향</p></div></section>
+ <section><span>03</span><div><h2>오늘 할 일 정하기</h2><p>저장소 정리와 커밋, 링크드인 회고 포스트 작성·공유</p></div></section>
+ </div>
+ <div class="talk-prompt"><h2>회의 후에는 각자 할 일이 구체적으로 남으면 좋겠습니다</h2><p>어떤 일을 맡을지, 어디까지 마무리할지 함께 정해봅시다.</p></div>
+ <footer class="source"><span>오늘의 안건</span><span>회의 흐름</span></footer>
+</section>
+<section class="slide" id="page-3" aria-labelledby="title-1">
+ <div class="heading"><h1 id="title-1">기존 목표와 이번 주 전까지의 진행</h1><span class="date">2026.11.22</span></div>
+ <p class="subtitle">기존 계획을 기준으로, 어디까지 진행했는지 함께 확인합니다</p>
+ <p class="goal">연구 질문　<strong>Lean 검증 피드백으로 증명의 정확성과 효율을 얼마나 개선할 수 있을까?</strong></p>
+ <div class="past-plan"><div><h2>이번 주 전까지 <small>W1–W7 · 10.04–11.15</small></h2>
+ <table class="plan"><colgroup><col style="width:108px"><col></colgroup><thead><tr><th>주차 / 날짜</th><th>기존 계획</th></tr></thead><tbody>
+ <tr><td>W1<small>10.04</small></td><td><strong>OT와 Lean 환경 구성</strong><p>간단한 정리 검증, 대회 일정과 규칙 확인</p></td></tr>
+ <tr><td>W2<small>10.11</small></td><td><strong>Lean·형식 수학 연구 조사</strong><p>관련 연구 발표, 모델 초기 성능 확인, 보고서 준비</p></td></tr>
+ <tr><td>W3<small>10.18</small></td><td><strong>에이전트와 harness 조사</strong><p>공개 시스템 실행·비교, 최소 실행 구조 설계</p></td></tr>
+ <tr><td>W4<small>10.25</small></td><td><strong>평가 harness 구현</strong><p>모델 호출·Lean 검증·비용 기록, warm-up 전체 실행</p></td></tr>
+ <tr><td>W5<small>11.01</small></td><td><strong>전체 벤치마크 실험</strong><p>Refactoring 전략·비용 개선, 기술 보고서 완성</p></td></tr>
+ <tr><td>W6<small>11.08</small></td><td><strong>대회 제출</strong><p>증명·코드·OpenReview 보고서 제출, 재현성 확인</p></td></tr>
+ <tr><td>W7<small>11.15</small></td><td><strong>휴식</strong><p>필요한 기록과 문서 보완</p></td></tr>
+ </tbody></table></div>
+ </div>
+ <footer class="source"><a href="https://pseudo-lab.com/projects/8232b926-849e-4907-9148-d616541a2545" target="_blank" rel="noreferrer">출처: 가짜연구소 LeanAgent 프로젝트 기존 계획</a><span>기존 계획 회고　</span></footer>
+</section>
+<section class="slide" id="page-4" aria-labelledby="title-2" hidden>
+ <div class="heading"><h1 id="title-2">이번 주부터의 기존 계획</h1><span class="date">W8–W14 · 11.22–01.03</span></div>
+ <p class="subtitle">이후 계획을 살펴보고, 회고 의견을 바탕으로 앞으로의 방향을 논의합니다</p>
+ <p class="goal">기존 방향　<strong>대회용 harness를 LeanAgent로 확장하고, 정리 증명과 연구에 적용</strong></p>
+ <div class="columns"><div><h2>이번 주와 이후 <small>아래는 변경 전 계획입니다</small></h2>
+ <table class="plan"><colgroup><col style="width:108px"><col></colgroup><thead><tr><th>주차 / 날짜</th><th>기존 계획</th></tr></thead><tbody>
+ <tr class="today"><td>W8 · 오늘<small>11.22</small></td><td><strong>대회 회고와 LeanAgent 설계</strong><p>성공·실패 분석, 재사용할 구조 구분, 최소 에이전트 설계</p></td></tr>
+ <tr><td>W9<small>11.29</small></td><td><strong>LeanAgent 프로토타입</strong><p>정리 증명으로 확장, 단일 생성과 반복 검증·수정 비교</p></td></tr>
+ <tr><td>W10<small>12.06</small></td><td><strong>실패 사례를 바탕으로 개선</strong><p>실패 유형 분석, 모델에 제공할 정보와 수정 방식 개선</p></td></tr>
+ <tr><td>W11<small>12.13</small></td><td><strong>조건을 통제한 평가</strong><p>동일 문제·예산에서 성공률·비용·시간·안정성 비교</p></td></tr>
+ <tr><td>W12<small>12.20</small></td><td><strong>새로운 문제와 연구에 적용</strong><p>작은 수학적 주장 검증, 추가 가정·미해결 과제·한계 정리</p></td></tr>
+ <tr><td>W13<small>12.27</small></td><td><strong>휴식</strong><p>필요한 코드·결과·문서 점검</p></td></tr>
+ <tr><td>W14<small>2027.01.03</small></td><td><strong>오픈소스 공개와 최종 발표</strong><p>재현성 확인, GitHub 공개, 연구 결과 논문 아카이빙</p></td></tr>
+ </tbody></table></div>
+ <div class="right"><h2>기존 시즌 목표</h2><ol class="goals"><li>Lean과 LLM 기반 자동 정리 증명의<br>주요 연구 흐름 이해</li><li>Lean 검증 피드백을 반영한 에이전트 구현</li><li>동일 문제와 실행 예산에서<br>증명 생성·수정 방식의 성능과 효율 비교</li><li>논문 속 핵심 정리나 증명 일부를 검토하는<br>연구 활용 사례 제작·공유</li><li>코드·실험 결과·문서·예제를 GitHub에 공개</li></ol>
+ <div class="direction discussion-invite"><h2>앞으로의 방향에 대한 의견</h2><p>어떤 목표를 이어가고, 무엇을 바꾸면 좋을까요?<br><strong>여러분의 생각을 함께 나눠주세요.</strong></p></div>
+ </div></div>
+ <footer class="source"><a href="https://pseudo-lab.com/projects/8232b926-849e-4907-9148-d616541a2545" target="_blank" rel="noreferrer">출처: 가짜연구소 LeanAgent 프로젝트 기존 계획 · W15–16 세부 계획 미기재</a><span>이후 방향 논의　</span></footer>
+</section>
+
+<section class="slide conversation" id="page-5" aria-labelledby="title-3" hidden>
+ <div class="heading"><h1 id="title-3">빌더로서의 회고와 앞으로의 협업</h1><span class="date">함께 논의할 제안</span></div>
+ <p class="subtitle">제가 부족했던 점을 먼저 나누고, 여러분의 이야기를 듣고 싶습니다</p>
+ <div class="reflection-columns">
+  <div><h2>제가 아쉬웠던 점</h2><p class="statement">각자 맡을 일과 기여 범위를<br><strong>명확하게 정하지 못했습니다.</strong></p><p>러너분들이 스스로 할 일을 찾아 기여하는 데<br>많이 의존했고, 서로의 작업을 연결하는 협업도<br>원활하게 만들지 못했다고 느낍니다.</p><p class="ownership">이 부분은 빌더인 제가 더 잘 챙겼어야 했습니다.</p></div>
+  <div class="right"><h2>앞으로 이렇게 해보면 어떨까요?</h2><p class="statement">각자 <strong>구체적인 업무</strong>를 맡고,<br><strong>명확하게 기여할 수 있는 형태</strong>로<br>함께 정해보려고 합니다.</p><p>무엇을 만들지, 어디까지 맡을지,<br>서로 어떤 도움이 필요한지 함께 정하고 싶습니다.</p></div>
+ </div>
+ <div class="talk-prompt"><h2>여러분은 어떻게 느끼셨나요?</h2><p>빌더로서 부족했던 점, 협업에서 어려웠던 점을 편하게 말씀해 주세요.</p></div>
+ <footer class="source"><span>빌더의 회고와 제안</span><span>협업 방식 논의　</span></footer>
+</section>
+<section class="slide conversation" id="page-6" aria-labelledby="title-4" hidden>
+ <div class="heading"><h1 id="title-4">앞으로 프로젝트에서 집중할 목표</h1><span class="date">함께 논의할 후보</span></div>
+ <p class="subtitle">여러 목표 중 어디에 힘을 모을지, 서로 어떻게 연결할 수 있을지 이야기해 봅시다</p>
+ <div class="candidate-list">
+  <section><div><h2>오픈소스 기여</h2><span>소미님 의견</span></div><p>Lean 커뮤니티에 직접 기여하기<br><small>커뮤니티에 도움이 되는 작업 중 우리가 맡을 수 있는 일은 무엇일까요?</small></p></section>
+  <section><div><h2>검증 가능한 에이전트</h2><span>프로젝트의 본질적인 목표</span></div><p>Lean으로 결과를 검증하는 에이전트 만들기<br><small>남은 기간에 어떤 기능과 결과물까지 완성하면 좋을까요?</small></p></section>
+  <section><div><h2>수학적 어려움 하나에 집중</h2><span>성우님이 박사 시절 해결하고자 했던 문제</span></div><p>구체적인 수학 문제 하나를 정해 함께 고민하기<br><small>어떤 문제를 선택하고, Lean이나 에이전트를 어떻게 활용할 수 있을까요?</small></p></section>
+ </div>
+ <div class="talk-prompt"><h2>이번 시즌, 어디에 가장 힘을 모으고 싶으신가요?</h2><p>우선순위와 함께, 각자 맡고 싶은 구체적인 일도 이야기해 주세요.</p></div>
+ <footer class="source"><span>팀에서 나온 목표 후보 · 오늘 논의 후 구체화</span><span>프로젝트 목표 논의　</span></footer>
+</section>
+<section class="slide conversation" id="page-7" aria-labelledby="title-5" hidden>
+ <div class="heading"><h1 id="title-5">14기로 이어가고 싶은 기여</h1><span class="date">빌더가 생각 중인 방향</span></div>
+ <p class="subtitle">이번 프로젝트 이후에는 이런 활동도 좋은 오픈소스 기여가 될 수 있다고 생각합니다</p>
+ <div class="reflection-columns next-season">
+  <div><h2>Lean Community Korea 운영</h2><p class="statement">한국어로 Lean을 배우고<br>경험을 나눌 수 있는<br><strong>커뮤니티를 함께 운영하기</strong></p><p>관심 있는 분들이 모여 질문하고,<br>각자의 경험과 작업을 공유하는 방향을 생각 중입니다.</p></div>
+  <div class="right"><h2>Lean 커뮤니티 페이지 번역</h2><p class="statement">Lean 관련 자료를<br>한국어로 읽을 수 있도록<br><strong>번역에 기여하기</strong></p><p>어떤 페이지부터 다루면 좋을지,<br>함께 나누어 맡을 수 있을지 이야기해 보고 싶습니다.</p></div>
+ </div>
+ <div class="talk-prompt"><h2>여러분은 어떤 기여를 이어가고 싶으신가요?</h2><p>이번 시즌 목표와 연결할 점, 14기에 함께해 보고 싶은 활동을 편하게 나눠주세요.</p></div>
+ <footer class="source"><span>14기 활동 구상 · 함께 논의할 제안</span><span>다음 시즌 방향 논의　</span></footer>
+</section>
+
+<section class="slide conversation" id="page-8" aria-labelledby="repos-title" hidden>
+ <div class="heading"><h1 id="repos-title">저장소별 역할과 정리 방향</h1><span class="date">운영 방향 공유</span></div>
+ <p class="subtitle">에이전트 개발, 리팩터링 도구, 대회 산출물의 역할을 나누어 정리하려고 합니다</p>
+ <div class="repo-list">
+ <section><div><h2>LeanAgent</h2><span>메인 에이전트 개발 작업장</span></div><div><h3>Agent를 직접 만드는 주 작업장으로 사용</h3><p>현재까지는 docs 중심이며, 최근 진행한 스터디가 업데이트되지 않았습니다.<br>누락된 스터디를 정리하고 실제 에이전트 개발을 이곳에서 이어가면 좋겠습니다.</p></div></section>
+ <section><div><h2><a href="https://github.com/Pseudo-Lab/LeanAgent-LeanRefactorArena" target="_blank" rel="noreferrer">LeanAgent-<br>LeanRefactorArena</a></h2><span>대회 준비 저장소에서 리팩터링 도구로</span></div><div><h3>공개 전환과 기여 범위 확장 예정</h3><p>대회 준비에 사용했던 코드를 계속 개선할 수 있는 저장소로 운영합니다.<br>지원할 실행 방식과 개선 방향은 다음 장에서 공유합니다.</p></div></section>
+ <section><div><h2>SMGA</h2><span>Report와 대회용 코드 보관</span></div><div><h3>대회 산출물 저장소로 남기는 방향은 어떨까요?</h3><p>추가 업데이트 없이 결과물을 보존하고,<br>이후 개선·기여는 Refactor 저장소로 안내하는 방안을 제안합니다.</p><p class="open-question">의견 수렴 필요: SMGA를 보존 중심으로 운영할까요?</p></div></section>
+ </div>
+ <footer class="source"><span>빌더의 저장소 운영 구상 · SMGA 운영 방식은 논의 필요</span><span>저장소 관리</span></footer>
+</section>
+<section class="slide conversation" id="page-9" aria-labelledby="refactor-title" hidden>
+ <div class="heading"><h1 id="refactor-title">Refactor 저장소의 개선 방향</h1><span class="date">공개 전환 후 기여 범위 확장</span></div>
+ <p class="subtitle">LeanAgent-LeanRefactorArena를 계속 실험하고 개선할 수 있는 도구로 발전시키려 합니다</p>
+ <div class="refactor-list">
+ <section><h2>Claude Code와 Codex까지 활용</h2><p>기존 API 기반 실행에서 MCP 등을 지원하는 방향으로 확장합니다.</p></section>
+ <section><h2>효율 평가 기준 재정의</h2><p>토큰 효율에 대한 제약이 달라진 만큼, 앞으로 무엇을 효율의 기준으로 볼지 논의합니다.</p></section>
+ <section><h2>다른 팀의 좋은 아이디어 적용</h2><p>대회에서 나온 아이디어를 적용해 보고, 기존 방식과 비교하며 개선합니다.</p></section>
+ <section><h2>메인 에이전트가 사용할 리팩터링 도구</h2><p>메인 에이전트가 만든 증명을 리팩터링하는 도구로도 동작하게 합니다.</p></section>
+ </div>
+ <div class="talk-prompt"><h2>어떤 개선부터 시작하고 싶으신가요?</h2><p>관심 있는 작업과 맡을 수 있는 범위를 함께 이야기해 주세요.</p></div>
+ <footer class="source"><span>제안 중인 개선 방향 · 우선순위와 역할은 함께 결정</span><span>Refactor 저장소</span></footer>
+</section>
+<section class="slide conversation" id="page-10" aria-labelledby="today-title" hidden>
+ <div class="heading"><h1 id="today-title">오늘 할 일</h1><span class="date">담당과 작업 범위를 함께 결정</span></div>
+ <p class="subtitle">목표와 저장소 운영 방향에 대한 논의를 오늘의 구체적인 작업으로 이어갑니다</p>
+ <div class="task-list">
+ <section><h2>Main repo 정리</h2><p>최근 진행한 스터디와 docs를 업데이트하고, 에이전트 개발을 이어갈 공간을 정리합니다.</p></section>
+ <section><h2>대회 repo 정리</h2><p>Refactor 저장소의 공개 전환과 앞으로의 역할·기여 범위를 정리합니다.</p></section>
+ <section><h2>SMGA 리포 커밋</h2><p>대회 report와 코드를 커밋하고, 논의한 저장소 운영 방향을 정리합니다.</p></section>
+ <section><h2>링크드인 포스트</h2><p>지금까지의 13기 프로젝트 참여 회고나 대회 회고를 작성해 공유합니다.</p></section>
+ </div>
+ <div class="talk-prompt"><h2>각자 맡을 일과 오늘 마무리할 범위를 정해봅시다</h2><p>게시물 링크도 함께 공유하고, 서로 읽고 좋아요를 눌러주세요.</p></div>
+ <footer class="source"><span>오늘의 작업 후보 · 담당과 완료 범위는 회의에서 결정</span><span>실행과 공유</span></footer>
+</section>
+</div></div></main>
+<footer class="controls"><span id="section-label">기존 목표와 진행 점검</span><div class="pager"><button id="previous">이전</button><output id="counter" aria-live="polite">1 / 10</output><button id="next">다음</button></div><span class="keyboard">방향키로 이동 · F 전체화면</span></footer>
+<script>
+const slides=[...document.querySelectorAll('.slide')];slides.forEach((slide,i)=>{slide.hidden=i!==0;const footer=slide.querySelector('.source');const n=document.createElement('span');n.className='page-number';n.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');footer.append(n)});const stage=document.querySelector('.stage'),frame=document.querySelector('.frame'),viewport=document.querySelector('.viewport');function pageIndex(){const n=Number(location.hash.replace('#page-',''));return Number.isInteger(n)&&n>=1&&n<=slides.length?n-1:0}let current=pageIndex();
+function resize(){const scale=Math.min((viewport.clientWidth-36)/1600,(viewport.clientHeight-36)/900);stage.style.transform=`scale(${Math.max(.1,scale)})`;frame.style.width=1600*scale+'px';frame.style.height=900*scale+'px'}
+function show(n){current=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.hidden=i!==current});document.querySelector('#previous').disabled=current===0;document.querySelector('#next').disabled=current===slides.length-1;document.querySelector('#counter').textContent=`${current+1} / ${slides.length}`;document.querySelector('#section-label').textContent=slides[current].querySelector('h1').innerText.replace(/\n/g,' ');history.replaceState(null,'',`#page-${current+1}`)}
+document.querySelector('#previous').onclick=()=>show(current-1);document.querySelector('#next').onclick=()=>show(current+1);function full(){if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})}document.querySelector('#fullscreen').onclick=full;document.querySelector('#print').onclick=()=>window.print();document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(['ArrowRight','PageDown','ArrowLeft','PageUp','Home','End'].includes(e.key)){e.preventDefault();show(e.key==='Home'?0:e.key==='End'?slides.length-1:current+(['ArrowRight','PageDown'].includes(e.key)?1:-1))}if(e.key.toLowerCase()==='f')full()});window.addEventListener('resize',resize);window.addEventListener('hashchange',()=>show(pageIndex()));show(current);resize();
+</script>
+</body></html>
