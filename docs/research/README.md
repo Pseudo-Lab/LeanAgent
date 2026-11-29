@@ -17,6 +17,7 @@
 ## 문제 연구
 
 - [Week 6 팀 실험 공유 (HTML)](refactoring/arena-week6-experiments.html): 2026-11-02~11-08의 본선 환경, Scout–Merger 조건 비교, 전략 Bank, 담당 문제 검증, 최종 코드와 후속 검증.
+- [Week 5 팀 실험 공유 (HTML)](refactoring/arena-week5-experiments.html): 2026-10-26~11-01의 공통 하네스·웜업 재검증·지정 환경·검증 속도·전략과 구조 탐색·수리·팀 증명 추가 개선과 11월 1일 밤–2일 새벽 하네스 정합성 패치를 정리한 발표자료.
 - [Refactoring](refactoring/README.md): 세트별 자료 안내와 Warm-up·논문 조사 혼합 여부.
 - [Warm-up](refactoring/warmup/README.md): 15문제의 담당자별 발표·보고서·검증 기록.
 - [수집 코퍼스](refactoring/corpus/README.md): 6개 출처의 수집 범위·증명 통계와 표본 설계.
