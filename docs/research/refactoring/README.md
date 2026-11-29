@@ -2,6 +2,7 @@
 
 대회 문제의 명제 해석, 참조 증명 분석, 개선 시도, 검증 결과와 발표자료를 세트별로 모읍니다.
 
+- [Week 6 팀 실험 공유 (HTML)](arena-week6-experiments.html): 권주원·박채원·손지연·남성우·정소미의 기록을 바탕으로 본선 60문제 환경, Scout–Merger·프롬프트·Retriever·Bank 비교, PhysLib·CSLib 검증, Golf·최종 코드와 후속 검증을 종합합니다. 대상 기간은 2026-11-02~11-08이며 2026-11-29에 재구성했습니다. [원자료·커밋·해시 목록](evidence/week6-experiments/provenance.json) · [후속 검증 기록 발췌](evidence/week6-experiments/validation-records.json).
 - [Warm-up 15문제](warmup/README.md): 담당자별 문제 자료와 후속 실험 안내.
 - [손지연 Week 4 · 검증·수리 구현과 P1–P15 통합 실험](<../verification-repair/손지연/experiment(week4)/README.md>): 정상 proof 리팩터링, 성공 판정·손상 proof 복구, 선택 정책과 재현성 비교.
 - [Arena 개발·실험·운영 가이드(HTML)](arena-guide.html): 에이전트 개발 개요, 문제별 환경 고정 가안·2문제·4환경 파일럿 검증, 대시보드 사용·데이터 갱신·배포, 6개 데이터 출처·후보군 분석, 서브에이전트 effort 비교·재현성 실험. 구현 코드는 별도 `LeanAgent-LeanRefactorArena` 리포에서 관리합니다.
