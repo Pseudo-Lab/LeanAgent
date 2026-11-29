@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "captured_on": "2026-11-29",
+  "issue": {
+    "number": 45,
+    "url": "https://github.com/Pseudo-Lab/LeanAgent-LeanRefactorArena/issues/45",
+    "title": "Harness 수정",
+    "author": "scream27",
+    "created_at_utc": "2026-11-01T15:03:55Z",
+    "updated_at_utc": "2026-11-01T15:03:55Z",
+    "body": "<html>\n<body>\n<!--StartFragment--><html><head></head><body><p>제목: 공통 하네스 정합성 수정: 공식 필터 · 토큰 수 · 실패 피드백 · 시도 이력 · doc comment/module 템플릿</p>\n<hr>\n<h2>요약</h2>\n<p>공통 하네스(<code>src/lean_agent</code>)에는 공식 Arena 평가와 어긋나거나 Lean 파일 구조와 충돌하는 부분이 5가지 있습니다.</p>\n<ul>\n<li><strong>1–5번 모두 패치를 첨부했습니다</strong>(<code>patches.zip</code>). main <code>7f9508a</code> 위에 0001 → 0005 순서로 적용하면 됩니다.</li>\n<li>각 단계에서 기존 테스트 결과는 그대로입니다. 로컬 코퍼스가 없어 원래 실패하는 13개는 제외했습니다.</li>\n<li>5번은 Lean 4.34.1에서 재현과 수정 결과를 모두 확인했습니다. 수정하지 않으면 physlib/cslib 20문제 중 17문제가 원본 측정 단계에서 멈춥니다.</li>\n</ul>\n<h2>체크리스트</h2>\n<ul>\n<li>[ ] 1. 검사기를 공식 업로드 필터와 동일하게 (<code>#</code> 과잉 거절)</li>\n<li>[ ] 2. 토큰 수를 공식 <code>proof_length</code>와 일치</li>\n<li>[ ] 3. 증명 실패 피드백 구조화</li>\n<li>[ ] 4. 이전 시도 이력(ledger)을 요청에 포함</li>\n<li>[ ] 5. doc comment · module 파일 템플릿 처리(lead 추출)</li>\n</ul>\n<h2>적용 방법</h2>\n<pre><code class=\"language-bash\">git switch -c fix/harness-alignment origin/main\nunzip patches.zip -d /tmp/harness-patches\ngit am /tmp/harness-patches/000*.patch\npython -m unittest discover -s tests -p 'test_harness.py'\npython -m unittest discover -s tests -p 'test_context.py'\n</code></pre>\n<hr>\n<h3>1. 검사기를 공식 업로드 필터와 동일하게</h3>\n<ul>\n<li><strong>문제</strong>: <code>validate_declaration</code>은 증명에 <code>#</code>이 한 글자라도 있으면 거절합니다.\n<ul>\n<li><code>#s</code> · <code>#(s.filter p)</code>(Finset card), <code>#α</code>(Cardinal), <code>#[..]</code>, <code>#adaptation_note</code>가 막힙니다.</li>\n<li>같은 방식으로 <code>aesop (add unsafe …)</code>, <code>hm'def</code>, <code>set_option … in</code>, term-mode 증명(<code>:= foo</code>)도 막힙니다.</li>\n<li>final 원본 4개(cslib <code>parallel_diamond</code>, arklib 2개, leanpool <code>dfsNode_dom</code>)는 실행 자체가 시작되지 않습니다.</li>\n</ul>\n</li>\n<li><strong>해결</strong>: 공식 Space <code>app.py</code>의 <code>_FORBIDDEN_PATTERNS</code> 23개를 그대로 적용하고, 주석은 공식과 같은 방식으로 지운 뒤 검사합니다.\n<ul>\n<li>로컬 추가 규칙은 2개입니다: <code>run_tac</code>, 증명 본문 column 0의 명령.</li>\n<li>거절 메시지에 위반한 규칙 이름이 들어갑니다.</li>\n</ul>\n</li>\n<li><strong>이득</strong>: final 원본 거절이 4개에서 0개로 줄어듭니다. <code>#</code> 표기와 term-mode 후보를 쓸 수 있게 되고(<code>:= by exact foo</code> → <code>:= foo</code>로 2토큰 절감), 로컬 판정이 공식 업로드 판정과 같아집니다.</li>\n<li><strong>검증</strong>: final 60문제 원본이 모두 통과합니다. <code>sorry</code> · <code>native_decide</code> · <code>#eval</code> · <code>#exit</code> · <code>run_cmd</code> · 줄 앞 <code>def</code>/<code>attribute</code>/<code>theorem</code>은 여전히 거절됩니다. 공식 필터는 2026-10-27에 받아 둔 <code>app.py</code> 사본 기준입니다.</li>\n</ul>\n<h3>2. 토큰 수를 공식 <code>proof_length</code>와 일치</h3>\n<ul>\n<li><strong>문제</strong>: 공식 <code>proof_length</code>는 <code>:=</code> 바로 뒤의 빈 첫 줄을 1토큰으로 세고 ASCII 공백으로만 나눕니다. 로컬은 그렇지 않아서 <code>putnam_1988_a2</code>, <code>putnam_2007_a1</code>의 T0가 1 작게 나옵니다.</li>\n<li><strong>해결</strong>: <code>experiments/proof-analyze</code>의 공식 재현본을 <code>evaluator/tokens.py</code>로 옮기고, <code>TOKENIZER_ID</code>를 <code>lean-refactor-proof-length-v2</code>로 바꿨습니다.</li>\n<li><strong>이득</strong>: 로컬 T0와 후보 토큰 수가 공식 점수와 같은 기준이 됩니다.</li>\n<li><strong>검증</strong>: final 60/60, warm-up 5/5가 공식 값과 일치합니다. 과거 실행 기록은 당시 코드 사본으로 replay되므로 영향이 없습니다.</li>\n</ul>\n<h3>3. 증명 실패 피드백 구조화</h3>\n<ul>\n<li><strong>문제</strong>: 지금은 파일 전체 로그의 <strong>끝부분</strong>을 피드백으로 줍니다.\n<ul>\n<li>live-practice cslib 사례에서는 44 KB grind 덤프가 피드백 창을 채워 <code>error:</code> 줄이 하나도 전달되지 않았습니다.</li>\n<li>다른 선언의 <code>sorry</code> 경고가 섞이고, 줄 번호도 파일 전체 기준입니다.</li>\n</ul>\n</li>\n<li><strong>해결</strong>: <code>lean_check_rejected</code>일 때 Lean 메시지를 파싱해, 제출한 선언 범위 안의 error 첫 3건만 줍니다.\n<ul>\n<li>줄 번호는 명제 첫 줄을 1로 다시 매깁니다.</li>\n<li>메시지는 앞에서부터 최대 20줄 · 1,200자까지만 씁니다.</li>\n<li>선언 위치를 찾지 못하면 기존 방식으로 동작합니다.</li>\n</ul>\n</li>\n<li><strong>이득</strong>: 모델이 실제 원인과 위치를 받습니다. 예시 사례의 피드백은 44 KB에서 약 2 KB로 줄었습니다.</li>\n<li><strong>검증</strong>: live-practice 실패 로그 4건에서 첫 error와 증명 기준 줄 번호가 정확히 나왔습니다. 단위 테스트 4개를 추가했습니다.</li>\n</ul>\n<h3>4. 이전 시도 이력(ledger)을 요청에 포함</h3>\n<ul>\n<li><strong>문제</strong>: 요청에는 직전 시도만 들어갑니다. 그래서 같은 실수가 반복됐습니다(P23 simp 병합 2연속, P1·P25 <code>assumption</code> 실패).</li>\n<li><strong>해결</strong>: 시도마다 state에 기록을 하나씩 남기고, 최근 5건을 요청의 <code>history</code>에 넣습니다.\n<ul>\n<li>기록 항목: step, status, valid, tokens · heartbeats, 첫 error(300자), 현재 최선 대비 변경 크기 · 위치.</li>\n</ul>\n</li>\n<li><strong>이득</strong>: 실패를 반복하는 호출이 줄어듭니다. 지난 API 실행에서는 실패 시도에 쓴 비용이 26–45%였습니다. 사후 분석에도 바로 쓸 수 있습니다.</li>\n<li><strong>검증</strong>: 단위 테스트 3개를 추가했고, <code>experiments/api-comparison</code> · <code>usage-cost</code> 테스트도 통과합니다.</li>\n</ul>\n<h3>5. doc comment · module 파일 템플릿 처리 (lead 추출)</h3>\n<ul>\n<li><strong>문제 A</strong>: 원본 파일에서 선언 바로 앞에 <code>/-- … -/</code>가 있으면, measure 렌더링 결과가 <code>/-- … -/</code> → <code>set_option Elab.async false in</code> → <code>#refactor_eval …</code> 순서가 됩니다.\n<ul>\n<li>doc comment 뒤에는 선언만 올 수 있어서 파싱 오류가 납니다.</li>\n<li>check는 통과하고 measure만 실패하므로, 원본 heartbeat가 없어 <code>Original must verify</code>로 실행이 멈춥니다.</li>\n</ul>\n</li>\n<li><strong>문제 B</strong>: <code>make_environment.py</code>가 module 파일을 처리하지 못합니다.\n<ul>\n<li><code>public import</code>를 import 줄로 인식하지 못해 템플릿 생성 단계에서 예외가 납니다.</li>\n<li>그 부분을 고쳐도 <code>{{HARNESS_IMPORT}}</code>를 1행, 즉 <code>module</code>보다 위에 넣어서 <code>cannot use public import without module</code>이 납니다.</li>\n</ul>\n</li>\n<li><strong>영향</strong>: physlib/cslib 담당 20개 파일은 모두 <code>module</code>이고, 그중 17개는 선언 바로 앞에 doc comment가 있습니다.\n<ul>\n<li>해당 문제: physlib 11–14 · 17–19, cslib 20–29.</li>\n<li>18번은 <code>set_option maxHeartbeats 10000000 in</code>, 19번은 <code>set_option maxHeartbeats 400000 in</code>, 20번은 <code>set_option linter… in</code>이 선언 앞에 붙어 있어 함께 옮겨야 합니다.</li>\n<li>기존 <code>verify_warmup_pins.py</code> 방식은 <code>open … in</code>에서 멈춰서 18번의 maxHeartbeats를 놓칩니다.</li>\n</ul>\n</li>\n<li><strong>해결</strong>:\n<ol>\n<li><code>src/lean_agent/context.py</code>(<code>split_context</code>)를 새로 만들었습니다. <code>verify_warmup_pins.py</code> 로직을 공용으로 옮긴 것입니다.\n<ul>\n<li>선언 앞의 doc comment, <code>set_option/omit/include/open … in</code>, <code>@[…]</code>를 순서에 상관없이 lead로 분리합니다.</li>\n<li><code>public</code> / <code>private</code> / <code>meta import</code>를 인식합니다.</li>\n<li><code>{{HARNESS_IMPORT}}</code>는 <code>module</code> 다음 줄에 넣습니다.</li>\n</ul>\n</li>\n<li><code>make_environment.py</code>가 이 함수를 써서 <code>environment.json</code>에 lead를 기록합니다. <code>--append</code>로 받은 버전 간 lead가 다르면 오류를 냅니다.</li>\n<li><code>golf.py</code>(지금은 lead가 있으면 예외), <code>verify.py</code>, <code>goals.py</code>는 <code>lead + statement</code> / <code>lead + code</code>로 평가합니다. 토큰은 statement 뒤만 세므로 영향이 없습니다.</li>\n<li>공통 <code>harness.py</code>는 수정할 필요가 없습니다. 입력의 <code>problem.json</code> statement · reference에 lead를 포함하면 됩니다.</li>\n<li><code>scripts/verify_warmup_pins.py</code>는 warm-up 검증 CI 결과가 바뀌지 않도록 그대로 두었습니다.</li>\n</ol>\n</li>\n<li><strong>검증 (Lean 4.34.1, main <code>LeanEvaluator</code>, cslib 구조를 본뜬 core-only 예제)</strong>:</li>\n</ul>\n\n경우 | check | measure\n-- | -- | --\ndoc comment + 현재 템플릿 (plain) | 통과 | 실패: unexpected token 'set_option'\ndoc comment + 현재 템플릿 (module) | — | 템플릿 생성 예외\n수정 후: lead 없음 / doc / set_option+open+doc+@[simp] (plain · module, 6가지) | 통과 | 통과 (heartbeat 측정됨)\n\n\n<ul>\n<li>\n<p>physlib/cslib 실제 업스트림 파일 42개(20문제 × 지정 버전)에서 템플릿이 모두 만들어지고, 버전 간 lead도 같습니다. lead가 생기는 문제는 17개입니다.</p>\n</li>\n<li>\n<p><code>make_environment.py</code> → <code>verify.py</code>(버전 2개) → <code>golf.py</code> → <code>goals.py</code>를 module 예제로 끝까지 실행해 봤습니다.</p>\n</li>\n<li>\n<p><code>tests/test_context.py</code>에 단위 테스트 5개를 추가했습니다.</p>\n</li>\n<li>\n<p><strong>참고 (예방 차원)</strong>: <code>#refactor_eval</code>을 <code>set_option Elab.async false in</code>보다 먼저 출력하는 순서 변경(live-practice <code>run_v2.py</code>)은 이번 예제에서는 재현되지 않았습니다. 다만 비용이 낮으니 같이 넣어도 좋습니다.</p>\n</li>\n</ul>\n<hr>\n<p>근거 자료는 팀 문서 \"physlib·cslib 하네스 정비 제안\"에 있\n\n[patches.zip](https://github.com/user-attachments/files/34241122/patches.zip)\n\n습니다.</p></body></html><!--EndFragment-->\n</body>\n</html>",
+    "created_at_kst": "2026-11-02T00:03:55+09:00"
+  },
+  "scope_notes": [
+    "이슈 본문과 첨부 패치의 작성 메타데이터를 조사했다. 패치를 적용하거나 Lean·API 실험을 새로 실행하지 않았다.",
+    "실험·검증 수치는 작성자의 당시 보고이며 이 조사에서 독립 재실행한 결과가 아니다."
+  ],
+  "attachment": {
+    "url": "https://github.com/user-attachments/files/34241122/patches.zip",
+    "bytes": 20679,
+    "sha256": "1997ed5f788a107857868366f1b5be1f37e091cccea918f803bb8896219ead62",
+    "patches": [
+      {
+        "file": "0001-fix-evaluator-mirror-the-official-Arena-forbidden-pa.patch",
+        "from_commit": "c9221d4939030913ab62b90c65cd8ce55a404960",
+        "author": "\"남생 (via Claude)\" <screaminus@gmail.com>",
+        "authored_at": "2026-11-01T23:36:30+09:00",
+        "subject": "[PATCH] fix(evaluator): mirror the official Arena forbidden-pattern filter",
+        "sha256": "70d9dfe84b0381c4adae314425aa74c0a05b52aa13368800690c331ade0f8c5b",
+        "changed_paths": [
+          "refactor_eval/tokens.py",
+          "src/lean_agent/evaluator/provenance.json",
+          "src/lean_agent/evaluator/tokens.py",
+          "tests/test_evaluation.py"
+        ]
+      },
+      {
+        "file": "0002-fix-tokens-reproduce-the-official-proof_length-exact.patch",
+        "from_commit": "7d7d7203a99fd32eaed980667256cbc936405ec8",
+        "author": "\"남생 (via Claude)\" <screaminus@gmail.com>",
+        "authored_at": "2026-11-01T23:37:18+09:00",
+        "subject": "[PATCH] fix(tokens): reproduce the official proof_length exactly",
+        "sha256": "b1bc11b7b8291daab4caa5635998892c8d348dfe3b1b22dcea8e7f6a21d6215e",
+        "changed_paths": [
+          "refactor_eval/tokens.py",
+          "src/lean_agent/evaluator/provenance.json",
+          "src/lean_agent/evaluator/tokens.py",
+          "tests/test_evaluation.py"
+        ]
+      },
+      {
+        "file": "0003-feat-diagnostics-structured-Lean-feedback-for-reject.patch",
+        "from_commit": "0b17188eb195d439e79ac0e8f969e94f9ec8fd54",
+        "author": "\"남생 (via Claude)\" <screaminus@gmail.com>",
+        "authored_at": "2026-11-01T23:39:21+09:00",
+        "subject": "[PATCH] feat(diagnostics): structured Lean feedback for rejected proofs",
+        "sha256": "37946ba75f5bfb42afe758b6cbc3e8e76d9d8e9a48ba47876a9651f5bb226f82",
+        "changed_paths": [
+          "src/lean_agent/diagnostics.py",
+          "tests/test_harness.py"
+        ]
+      },
+      {
+        "file": "0004-feat-harness-give-the-model-a-compact-ledger-of-earl.patch",
+        "from_commit": "5d295d376d7ec38c55887dad5041f306d896e06b",
+        "author": "\"남생 (via Claude)\" <screaminus@gmail.com>",
+        "authored_at": "2026-11-01T23:40:27+09:00",
+        "subject": "[PATCH] feat(harness): give the model a compact ledger of earlier attempts",
+        "sha256": "62d6d9f7708996a6d7331d062be6574a33fa65ece4e801d2f196b93dbcf52cb8",
+        "changed_paths": [
+          "src/lean_agent/harness.py",
+          "tests/test_harness.py"
+        ]
+      },
+      {
+        "file": "0005-fix-context-keep-doc-comments-and-in-leads-with-the-.patch",
+        "from_commit": "835343f11901bbf88c6bf7b7ad797a1c99d548e9",
+        "author": "\"남생 (via Claude)\" <screaminus@gmail.com>",
+        "authored_at": "2026-11-02T00:01:46+09:00",
+        "subject": "[PATCH] fix(context): keep doc comments and `… in` leads with the declaration",
+        "sha256": "866fe5dc6e70d3ddc7324a73fbd1cb89baaaea0a3aee0c02e2a0b0848a265833",
+        "changed_paths": [
+          "experiments/problem-inputs/make_environment.py",
+          "experiments/proof-golf/goals.py",
+          "experiments/proof-golf/golf.py",
+          "experiments/proof-golf/verify.py",
+          "src/lean_agent/context.py",
+          "tests/test_context.py"
+        ]
+      }
+    ]
+  }
+}
