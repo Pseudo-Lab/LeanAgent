@@ -17,6 +17,7 @@
 
 ## 모임 자료
 
+- [2026-11-08 · Week 6 / 본선 60문제 통합과 팀 실험](meetings/2026-11-08-week6/README.md): 환경 고정, 탐색·전략 비교, 담당 문제 검증, 최종 코드와 후속 검증.
 - [2026-11-01 · Week 5 / 팀 실험 공유](meetings/2026-11-01-week5/README.md): 공통 하네스, 웜업 재검증·환경 연결, 실행 속도·탐색 비교, 검증·수리와 팀 증명 추가 개선.
 - [2026-10-25 · Week 4 / Evaluation Harness](meetings/2026-10-25-week4/README.md)
 - [2026-10-18 · Week 3 / 검증·수리 파이프라인 주간 공유](meetings/2026-10-18-week3/README.md)

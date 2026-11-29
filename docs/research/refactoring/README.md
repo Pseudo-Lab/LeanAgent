@@ -2,6 +2,7 @@
 
 대회 문제의 명제 해석, 참조 증명 분석, 개선 시도, 검증 결과와 발표자료를 세트별로 모읍니다.
 
+- [Week 6 팀 실험 공유 (HTML)](arena-week6-experiments.html): 권주원·박채원·손지연·남성우·정소미의 기록을 바탕으로 본선 60문제 환경, Scout–Merger·프롬프트·Retriever·Bank 비교, PhysLib·CSLib 검증, Golf·최종 코드와 후속 검증을 종합합니다. 대상 기간은 2026-11-02~11-08이며 2026-11-29에 재구성했습니다. [원자료·커밋·해시 목록](evidence/week6-experiments/provenance.json) · [후속 검증 기록 발췌](evidence/week6-experiments/validation-records.json).
 - [Week 5 팀 실험 공유 (HTML)](arena-week5-experiments.html): 권주원·박채원·손지연·남성우·정소미의 기록을 중심으로 공통 하네스, 독립 웜업 검증·지정 환경 연결, 검증 속도 개선, 전략·후보 기억·portfolio·구조 탐색, 검증·수리, 기존 팀 증명의 추가 개선과 하네스 정합성 패치를 종합합니다. 대상 기간은 2026-10-26~11-01이며, 11월 1일 밤–2일 새벽의 인접 패치·공유는 날짜를 구분해 포함했습니다. 2026-11-29에 사후 재구성했고 실제 결과·미완료 검증·후속 계획과 기여자를 구분합니다. [원자료·커밋·해시 목록](evidence/week5-experiments/provenance.json) · [팀 전체 PR·이슈 대조 기록](evidence/week5-experiments/team-coverage-review.json) · [하네스 정합성 첨부 패치 기록](evidence/week5-experiments/nam-harness-alignment.json).
 - [Warm-up 15문제](warmup/README.md): 담당자별 문제 자료와 후속 실험 안내.
 - [손지연 Week 4 · 검증·수리 구현과 P1–P15 통합 실험](<../verification-repair/손지연/experiment(week4)/README.md>): 정상 proof 리팩터링, 성공 판정·손상 proof 복구, 선택 정책과 재현성 비교.
