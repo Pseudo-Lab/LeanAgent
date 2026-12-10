@@ -119,6 +119,7 @@ Explore → Design → Build → Test → Improve → Share
 | 2026.11.08 | 본선 60문제 통합·분담 실험과 제출 기록 | [Week 6 팀 실험 발표자료](docs/research/refactoring/arena-week6-experiments.html) |
 | 2026.11.15 | Week 7 휴식 | — |
 | 2026.11.22 | 오프라인 회고와 프로젝트 운영·번역·담당 배분 | [Week 8 발표자료](docs/research/refactoring/leanagent-week8-direction.html) · [결정 사항](docs/research/refactoring/leanagent-week8-decisions.md) |
+| 2026.12.06 | Lean 오류 진단과 증명 수정 실험, Mathematics in Lean 번역 스터디 | [Week 10 발표자료 모음](docs/meetings/2026-12-06-week10/README.md) |
 | 2027.01.03 | 최종 발표 및 오픈소스 릴리스 | `TBD` |
 
 ## 👥 함께할 분들
