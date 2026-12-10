@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 10 · LeanAgent 프로토타입</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --ink: #182e28;
+      --accent: #21664e;
+      --paper: #fbfaf6;
+      --line: #d1d9d2;
+      --body-size: clamp(1rem, 1.35vw, 1.25rem);
+      --subheading-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
+    main { height: calc(100vh - 4rem); height: calc(100dvh - 4rem); }
+    main > section { height: 100%; overflow-y: auto; padding: clamp(1.5rem, 8vh, 4.5rem) 6vw clamp(1.25rem, 4vh, 2.5rem); }
+    main > section > article { width: 100%; max-width: 76rem; margin-inline: auto; }
+    main > section:not(#cover) > article {
+      display: grid;
+      min-height: 100%;
+      grid-template-rows: auto minmax(.35rem, 1fr) auto minmax(0, 2fr);
+    }
+    .slide-body { grid-row: 3; min-width: 0; }
+    [hidden] { display: none; }
+    h1, h2 { line-height: 1.14; letter-spacing: -.04em; margin: 0; text-wrap: balance; }
+    h1 { font-size: clamp(3.25rem, 8vw, 8.25rem); }
+    h2 { font-size: clamp(1.9rem, 3.8vw, 3.65rem); }
+    h3 { margin: 0; font-size: var(--subheading-size); line-height: 1.3; }
+    p, ol { margin: .8rem 0 0; font-size: var(--body-size); line-height: 1.55; }
+    ol { padding-inline-start: 1.65em; }
+    li::marker { color: var(--accent); }
+    .slide-label { margin: 0 0 .55rem; color: var(--accent); font-size: .95rem; font-weight: 700; line-height: 1.3; }
+    .slide-body > p:first-child { margin-top: .45rem; font-size: var(--subheading-size); line-height: 1.45; }
+    #cover:not([hidden]) { display: flex; align-items: center; }
+    #cover > article > p:last-child { font-size: clamp(1.3rem, 2.4vw, 2rem); margin-top: 1.2rem; }
+    .agenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    .agenda-column { display: grid; align-content: start; gap: 1rem; }
+    .agenda-group { padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; }
+    .agenda h3 { color: var(--accent); }
+    .agenda ol { margin-top: .35rem; }
+    .agenda li + li { margin-top: .15em; }
+    .proof-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding: 0; margin: 1.25rem 0 0; list-style: none; }
+    .proof-flow li { position: relative; display: grid; place-items: center; padding: .85rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; font-weight: 700; text-align: center; }
+    .proof-flow li + li::before { content: "→"; position: absolute; right: 100%; width: 1.5rem; color: var(--accent); }
+    a { color: inherit; text-underline-offset: .2em; }
+    footer { height: 4rem; display: flex; align-items: center; gap: .8rem; padding: 0 5vw; border-top: 1px solid var(--line); font-size: 1rem; }
+    footer a { margin-right: auto; }
+    output { font-variant-numeric: tabular-nums; }
+    button { cursor: pointer; font: inherit; color: var(--ink); background: transparent; border: 1px solid #a3b6ab; border-radius: .3rem; min-width: 2.7rem; min-height: 2.4rem; }
+    button:disabled { opacity: .35; cursor: default; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .dataset-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: clamp(1rem, 3vw, 3rem); margin-top: 1.25rem; }
+    .dataset-sources p { margin: 0 0 1rem; }
+    .metric { color: var(--accent); font-size: clamp(1.45rem, 2.7vw, 2.7rem); font-weight: 700; line-height: 1.25; }
+    .dataset-distribution table { width: 100%; margin-bottom: .5rem; border-collapse: collapse; font-size: var(--body-size); font-variant-numeric: tabular-nums; }
+    .dataset-distribution caption { text-align: left; font-weight: 700; font-size: var(--subheading-size); padding-bottom: .4em; }
+    .dataset-distribution th, .dataset-distribution td { text-align: right; padding: .18em .45em; border-bottom: 1px solid var(--line); }
+    .dataset-distribution tr > :first-child, .dataset-distribution tbody td:nth-child(2), .dataset-distribution thead th:nth-child(2) { text-align: left; }
+    .dataset-distribution thead, .dataset-distribution tfoot { color: var(--accent); font-weight: 700; }
+    .dataset-distribution .selection-source { background: #e7f3d6; }
+    @media (max-width: 54rem) { .dataset-grid, .agenda { grid-template-columns: 1fr; } }
+    .pilot-checks { margin-top: 1rem; border-collapse: collapse; font-size: var(--body-size); }
+    .pilot-checks th, .pilot-checks td { padding: .4em .65em; border-bottom: 1px solid var(--line); text-align: left; }
+    .pilot-checks thead { background: #edf3ee; }
+    .pilot-checks th[scope="row"] { min-width: 4.5em; }
+    .pilot-checks .check-rate { text-align: right; font-variant-numeric: tabular-nums; }
+    .prompt-example { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); align-items: start; gap: .65rem; margin-top: 1rem; }
+    .prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .prompt-card { min-width: 0; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; }
+    .prompt-card :is(h3, h4) { margin: 0 0 .4rem; font-size: clamp(1.03rem, 1.45vw, 1.3rem); line-height: 1.3; }
+    .prompt-card p { margin-top: .25rem; font-size: clamp(.96rem, 1.25vw, 1.15rem); }
+    .prompt-card pre { margin: 0; font: clamp(.75rem, 1.1vw, 1rem)/1.32 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+    .prompt-instruction, .prompt-diagnostic { display: block; padding: .3rem .45rem; border-radius: .25rem; }
+    .prompt-instruction { background: #e0f1ff; }
+    .prompt-diagnostic { margin-top: .4rem; background: #e7f3d6; }
+    .mutation-grid { margin-top: 1rem; }
+    .mutation-grid .prompt-card p { margin: .4rem 0; font-size: clamp(.85rem, 1.3vw, 1.1rem); }
+    .mutation-before, .mutation-after { display: block; padding: .3rem .45rem; border-radius: .25rem; }
+    .mutation-before { background: #e7f3d6; }
+    .mutation-after { margin-top: .35rem; background: #fbe8df; }
+    .mutation-grid mark { background: #ffd694; color: inherit; font-weight: 700; }
+    .prompt-matrix { grid-template-columns: minmax(3.2rem, auto) repeat(2, minmax(0, 1fr)); }
+    .prompt-axis { align-self: center; color: var(--accent); font-size: clamp(.75rem, 1.25vw, 1.05rem); font-weight: 700; }
+    .grading-example { margin-top: .9rem; }
+    .grading-example > h3 { margin: 0 0 .4rem; }
+    .result-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 1.5rem; margin: 1.5rem 0 0; }
+    .result-metrics > div { border-block-start: 1px solid var(--line); padding-block-start: .65rem; }
+    .result-metrics dt { font-size: var(--subheading-size); font-weight: 700; }
+    .result-metrics dd { margin: .2rem 0 0; }
+    .result-metrics dd span { display: block; }
+    .error-results { width: 100%; max-width: 58rem; }
+    .error-results .gain { color: var(--accent); }
+    .error-results .loss { color: #963d28; }
+    .condition-table-wrap { overflow-x: auto; }
+    .condition-table { width: 100%; min-width: 51rem; font-size: clamp(.92rem, 1.2vw, 1.13rem); }
+    .condition-table th:not(:first-child), .condition-table td { text-align: center; }
+    .condition-table thead th[scope="colgroup"] { text-align: center; color: var(--accent); background: #e7f3eb; }
+    .condition-table thead th span, .condition-table td span { display: block; font-size: .85em; font-weight: 400; }
+    .condition-table .group-start { border-inline-start: 1px solid var(--line); }
+    .condition-table td { font-variant-numeric: tabular-nums; }
+    .condition-table tfoot { font-weight: 700; }
+    .condition-note { font-size: clamp(.9rem, 1.2vw, 1.1rem); }
+    .condition-example { margin-top: .65rem; }
+    .condition-example p { margin: .35em 0; }
+    .condition-example q { font-weight: 600; }
+    .condition-table .gain { color: var(--accent); font-weight: 700; }
+    .condition-table .loss { color: #963d28; font-weight: 700; }
+    .sensitivity-case { margin-top: .75rem; }
+    .sensitivity-case > h3 { margin: 0 0 .3rem; font-size: clamp(.95rem, 1.4vw, 1.25rem); }
+    .sensitivity-case p { margin: .28em 0 0; font-size: clamp(.87rem, 1.25vw, 1.1rem); }
+    .sensitivity-case blockquote { margin: 0; font-size: clamp(.8rem, 1.2vw, 1.1rem); line-height: 1.35; }
+    .idea-map {
+      display: grid;
+      grid-template: "people hub checks" 1fr "knowledge hub application" 1fr / minmax(0, 1fr) minmax(10rem, .64fr) minmax(0, 1fr);
+      gap: 1rem 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .idea-people { grid-area: people; }
+    .idea-checks { grid-area: checks; }
+    .idea-knowledge { grid-area: knowledge; }
+    .idea-application { grid-area: application; }
+    .idea-hub { grid-area: hub; position: relative; display: grid; place-items: center; }
+    .idea-hub::before { content: ""; position: absolute; inset: calc(25% - .25rem) 0; border-inline: 2px solid var(--line); }
+    .idea-hub::after { content: ""; position: absolute; inset: 50% 0 auto; border-top: 2px solid var(--line); }
+    .idea-hub > div { z-index: 1; width: 85%; padding: .85rem .65rem; border-radius: .6rem; background: #1d513e; color: #fff; text-align: center; }
+    .idea-hub p { margin-top: .35rem; font-size: clamp(.93rem, 1.2vw, 1.1rem); }
+    .idea-branch { position: relative; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; }
+    .idea-branch h3 { color: var(--accent); }
+    .idea-branch ul { margin: .45rem 0 0; padding-inline-start: 1.15em; font-size: var(--body-size); line-height: 1.45; }
+    .idea-branch li + li { margin-top: .28em; }
+    .idea-branch::after { content: ""; position: absolute; top: 50%; width: calc(1.25rem + 1px); border-top: 2px solid var(--line); }
+    .idea-people::after, .idea-knowledge::after { left: 100%; }
+    .idea-checks::after, .idea-application::after { right: 100%; }
+    @media (max-width: 54rem) {
+      .idea-map { grid-template: "hub hub" auto "people checks" auto "knowledge application" auto / repeat(2, minmax(0, 1fr)); }
+      .idea-hub > div { width: 100%; }
+      .idea-hub::before, .idea-hub::after, .idea-branch::after { display: none; }
+    }
+    @media (max-width: 38rem) {
+      .idea-map { grid-template: "hub" "people" "checks" "knowledge" "application" / minmax(0, 1fr); }
+    }
+    @media (max-width: 42rem) { .result-metrics { grid-template-columns: 1fr; } }
+    .grading-steps { margin-top: .7em; }
+    @media (min-width: 60.01rem) and (max-height: 50rem) {
+      main > section { padding-block: clamp(1rem, 4vh, 2rem) 1rem; }
+      h2 { font-size: clamp(1.85rem, 3.2vw, 2.95rem); }
+      .agenda, .agenda-column { gap: .65rem; }
+      .agenda { margin-top: .65rem; }
+      .agenda-group { padding: .55rem .8rem; }
+      .agenda ol { line-height: 1.4; }
+      .prompt-example { margin-top: .65rem; }
+      .prompt-card { padding: .5rem .65rem; }
+      .prompt-card :is(h3, h4) { margin-bottom: .3rem; }
+      .prompt-card pre { font-size: clamp(.8rem, 1vw, .94rem); }
+    }
+    @media (max-width: 60rem) { .prompt-example { grid-template-columns: 1fr; } }
+    @media (max-width: 42rem) {
+      main > section:not(#cover) > article { grid-template-rows: auto .6rem auto; }
+      .proof-flow { grid-template-columns: 1fr; gap: .6rem; }
+      .proof-flow li + li::before { display: none; }
+      .prompt-grid { grid-template-columns: 1fr; }
+      .prompt-matrix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .prompt-matrix .row-label { grid-column: 1 / -1; }
+      .prompt-matrix .axis-corner { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="cover">
+      <article>
+        <p class="slide-label">Week 10</p>
+        <h1>LeanAgent<br>프로토타입</h1>
+        <p>Lean 오류 진단과 단회 증명 수정 실험</p>
+      </article>
+    </section>
+    <section id="contents" hidden>
+      <article>
+        <header>
+          <p class="slide-label">Week 10 · LeanAgent 프로토타입</p>
+          <h2>목차</h2>
+        </header>
+        <div class="slide-body">
+          <nav class="agenda" aria-label="발표 목차">
+            <div class="agenda-column">
+              <div class="agenda-group">
+                <h3>연구 질문과 데이터</h3>
+                <ol start="3">
+                  <li><a href="#problem">연구 질문</a></li>
+                  <li><a href="#dataset">실험 데이터 142문제의 출처</a></li>
+                  <li><a href="#selection">miniF2F 82문제 선정 및 검증</a></li>
+                </ol>
+              </div>
+              <div class="agenda-group">
+                <h3>16문제 파일럿</h3>
+                <ol start="6">
+                  <li><a href="#pilot-error-examples">증명 오류 주입</a></li>
+                  <li><a href="#pilot-validation">16문제 파일럿 검증 및 실험 설계</a></li>
+                  <li><a href="#pilot-prompts">S1–S4 실제 프롬프트</a></li>
+                  <li><a href="#pilot-grading">모델 제출본 채점 기준</a></li>
+                  <li><a href="#pilot-results">파일럿 결과</a></li>
+                </ol>
+              </div>
+            </div>
+            <div class="agenda-column">
+              <div class="agenda-group">
+                <h3>142문제 확장 실험</h3>
+                <ol start="11">
+                  <li><a href="#full142-design">142문제 확장 실험 설계</a></li>
+                  <li><a href="#condition-results-repair">실제 결과 · 오류 수정 지시</a></li>
+                  <li><a href="#condition-results-final">실제 결과 · 최종 증명 작성 지시</a></li>
+                  <li><a href="#full142-results">142문제 전체 통과율</a></li>
+                  <li><a href="#full142-errors">오류 유형별 진단 효과</a></li>
+                </ol>
+              </div>
+              <div class="agenda-group">
+                <h3>30문제 후속 실험</h3>
+                <ol start="16">
+                  <li><a href="#lean-vs-natural-language">Lean과 자연어 증명 비교</a></li>
+                  <li><a href="#lean-vs-natural-language-results">Lean·영어 증명 비교 결과</a></li>
+                  <li><a href="#lean-vs-natural-language-sensitivity">문항 제외 민감도 분석</a></li>
+                  <li><a href="#lean-vs-natural-language-edge-cases">제외한 3문제의 실제 입력</a></li>
+                </ol>
+              </div>
+              <div class="agenda-group">
+                <h3>후속 아이디어</h3>
+                <ol start="20">
+                  <li><a href="#leanagent-ideas">LeanAgent로 탐색할 문제</a></li>
+                </ol>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </article>
+    </section>
+    <section id="problem" hidden>
+      <article>
+        <header>
+          <p class="slide-label">연구 질문</p>
+          <h2>Lean 오류 진단을 주면 한 번의 수정으로 더 많이 통과할까?</h2>
+        </header>
+        <div class="slide-body">
+          <p>같은 모델에 같은 오류 초안과 같은 지시문을 주고, Lean 진단 메시지의 제공 여부만 바꾼다.</p>
+          <ol class="proof-flow">
+            <li>오류가 있는 초안</li>
+            <li>모델이 수정 증명 한 번 제출</li>
+            <li>Lean 채점</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+    <section id="dataset" hidden>
+      <article>
+        <header>
+          <p class="slide-label">연구 질문과 데이터</p>
+          <h2>실험 데이터 142문제의 출처</h2>
+        </header>
+        <div class="slide-body">
+          <div class="dataset-grid">
+            <div class="dataset-sources">
+              <p><strong class="metric">82문제</strong> <strong>miniF2F</strong><br>개발 세트 244문제에서 선정했다.</p>
+              <p><strong class="metric">60문제</strong> <strong>Refactor Arena Final</strong><br>Strata, PhysLib, CSLib, ArkLib, LeanPool, PutnamBench에서 각각 10문제를 사용했다.</p>
+            </div>
+            <div class="dataset-distribution">
+              <table>
+                <caption>miniF2F v1 원본 분포 · 488문제</caption>
+                <thead><tr><th>출처</th><th>카테고리</th><th>개발용</th><th>평가용</th><th>전체</th></tr></thead>
+                <tbody>
+                  <tr><td>경시대회</td><td>AMC</td><td>45</td><td>45</td><td>90</td></tr>
+                  <tr><td>경시대회</td><td>AIME</td><td>15</td><td>15</td><td>30</td></tr>
+                  <tr><td>경시대회</td><td>IMO</td><td>20</td><td>20</td><td>40</td></tr>
+                  <tr><td>MATH</td><td>대수</td><td>70</td><td>70</td><td>140</td></tr>
+                  <tr><td>MATH</td><td>정수론</td><td>60</td><td>60</td><td>120</td></tr>
+                  <tr><td>자체 구성</td><td>대수</td><td>18</td><td>18</td><td>36</td></tr>
+                  <tr><td>자체 구성</td><td>정수론</td><td>8</td><td>8</td><td>16</td></tr>
+                  <tr><td>자체 구성</td><td>수학적 귀납법</td><td>8</td><td>8</td><td>16</td></tr>
+                </tbody>
+                  <tfoot><tr><th colspan="2">합계</th><td class="selection-source">244</td><td>244</td><td>488</td></tr></tfoot>
+              </table>
+              <a href="https://openreview.net/pdf?id=9ZPegFuFTFv#page=3">출처 · miniF2F 논문 표 1</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="selection" hidden>
+      <article>
+        <header>
+          <p class="slide-label">연구 질문과 데이터</p>
+          <h2>miniF2F 82문제 선정 및 검증</h2>
+        </header>
+        <div class="slide-body">
+          <div class="dataset-grid">
+            <div>
+              <h3>선정 기준</h3>
+              <p><strong class="metric">244 − 162 = 82문제</strong></p>
+              <p>개발 세트에서 <code>sorry</code> 등 증명 생략 표시가 있는 162문제를 제외하고 나머지를 모두 선정했다.</p>
+            </div>
+            <div>
+              <h3>Lean 4 이식 후 검증</h3>
+              <p><strong class="metric">82/82 통과</strong> · 이식한 기준 증명</p>
+              <p>각 증명을 독립적으로 컴파일하고 공리 의존성을 검사했다. 컴파일 실패와 <code>sorry</code> 의존성은 각각 0건이었다.</p>
+              <p>Lean 4.27.0 · mathlib <code>a3a10db</code></p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="pilot-error-examples" hidden>
+      <article>
+        <header>
+          <p class="slide-label">16문제 파일럿</p>
+          <h2>증명 오류 주입</h2>
+        </header>
+        <div class="slide-body">
+          <p>정상 증명 16개에 오류를 하나씩 넣었다. 네 오류 유형을 각각 4문제에 적용했다.</p>
+          <div class="prompt-grid mutation-grid">
+            <div class="prompt-card">
+              <h3>구문 오류 · <code>mathd_algebra_140</code></h3>
+              <pre><code class="mutation-before">원본  nlinarith [h₁ 0, h₁ 1, h₁ (-1)]</code><code class="mutation-after">초안  nlinarith [h₁ 0,<mark>,</mark> h₁ 1, h₁ (-1)]</code></pre>
+              <p>쉼표가 연속으로 나와 Lean이 항을 읽지 못했다.</p>
+            </div>
+            <div class="prompt-card">
+              <h3>이름 참조 오류 · <code>mathd_algebra_116</code></h3>
+              <pre><code class="mutation-before">원본  rw [<mark>h₀</mark>] at h₁</code><code class="mutation-after">초안  rw [<mark>h₃</mark>] at h₁</code></pre>
+              <p>현재 문맥에서 정의되지 않은 이름 <code>h₃</code>를 참조했다.</p>
+            </div>
+            <div class="prompt-card">
+              <h3>타입 오류 · <code>mathd_algebra_35</code></h3>
+              <pre><code class="mutation-before">원본  rw [h₀, h₁ <mark>2</mark> (by norm_num)]</code><code class="mutation-after">초안  rw [h₀, h₁ <mark>True</mark> (by norm_num)]</code></pre>
+              <p><code>h₁</code>이 실수(<code>ℝ</code>)를 받는 자리에 명제 <code>True</code>를 넘겼다.</p>
+            </div>
+            <div class="prompt-card">
+              <h3>증명 단계 누락 · <code>amc12_2001_p9</code></h3>
+              <pre><code class="mutation-before">원본  norm_num [h₁] at h
+      <mark>linarith</mark></code><code class="mutation-after">초안  norm_num [h₁] at h</code></pre>
+              <p>마지막 <code>linarith</code>를 빼자 목표 <code>f 600 = 5 / 2</code>가 남았다.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="pilot-validation" hidden>
+      <article>
+        <header>
+          <p class="slide-label">16문제 파일럿</p>
+          <h2>16문제 파일럿 검증 및 실험 설계</h2>
+        </header>
+        <div class="slide-body">
+          <div class="dataset-grid">
+            <div>
+              <h3>모델 실행 전 Lean 검증</h3>
+              <table class="pilot-checks" aria-label="오류 주입 전후의 Lean 통과율">
+                <thead><tr><th scope="col">검증 대상</th><th scope="col" class="check-rate">Lean 통과율</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">원본 증명</th><td class="check-rate">100% (16/16)</td></tr>
+                  <tr><th scope="row">오류를 넣은 초안</th><td class="check-rate">0% (0/16)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>16문제 × 3모델 × 4조건 = 192회</h3>
+              <table class="pilot-checks" aria-label="16문제 파일럿 실험 구성">
+                <tbody>
+                  <tr><th scope="row">데이터셋</th><td>miniF2F와 Refactor Arena Final에서 각각 오류 유형별 2문제씩, 출처당 8문제</td></tr>
+                  <tr><th scope="row">모델</th><td>GPT-6 Luna · Sol · Astra</td></tr>
+                  <tr><th scope="row">추론 강도</th><td><code>medium</code></td></tr>
+                  <tr><th scope="row">조건</th><td>두 가지 지시문 × Lean 진단 제공 여부</td></tr>
+                  <tr><th scope="row">제출 방식</th><td>오류를 넣은 초안을 보고 도구 없이 증명 본문을 한 번 제출</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="pilot-prompts" hidden>
+      <article>
+        <header>
+          <p class="slide-label">16문제 파일럿</p>
+          <h2>S1–S4 실제 프롬프트</h2>
+        </header>
+        <div class="slide-body">
+          <p><code>mathd_algebra_140</code> 사례. <strong>지시문 → 공통 Lean 입력 → 진단(제공 조건)</strong> 순으로 입력했다. 같은 열에서 진단 유무를 비교한다.</p>
+          <div class="prompt-example">
+            <div class="prompt-card">
+              <h3>S1–S4의 공통 Lean 입력</h3>
+              <pre><code>import Mathlib
+open scoped BigOperators Real Nat Topology
+theorem mathd_algebra_140
+  (a b c : ℝ)
+  (h₀ : 0 &lt; a ∧ 0 &lt; b ∧ 0 &lt; c)
+  (h₁ : ∀ x, 24 * x^2 - 19 * x - 35 = (((a * x) - 5) * ((2 * (b * x)) + c))) :
+  a * b - 3 * c = -9 := by
+  nlinarith [h₁ 0,, h₁ 1, h₁ (-1)]</code></pre>
+            </div>
+            <div class="prompt-grid prompt-matrix">
+              <div class="axis-corner" aria-hidden="true"></div>
+              <div class="prompt-axis">오류 수정 지시</div>
+              <div class="prompt-axis">최종 증명 작성 지시</div>
+              <div class="prompt-axis row-label">진단 없음</div>
+              <div class="prompt-card">
+                <h3>S1</h3>
+                <pre><span class="prompt-instruction" lang="en">Find and repair the error in the provided draft proof.
+Return only the full by proof in the proof field. Work without tools.</span></pre>
+              </div>
+              <div class="prompt-card">
+                <h3>S2</h3>
+                <pre><span class="prompt-instruction" lang="en">Provide the final proof using the provided draft proof.
+Return only the full by proof in the proof field. Work without tools.</span></pre>
+              </div>
+              <div class="prompt-axis row-label">진단 제공</div>
+              <div class="prompt-card">
+                <h3>S3</h3>
+                <pre><span class="prompt-instruction" lang="en">Find and repair the error in the provided draft proof.
+Return only the full by proof in the proof field. Work without tools.</span><span class="prompt-diagnostic" lang="en">Lean diagnostics:
+unexpected token &#x27;,&#x27;; expected term</span></pre>
+              </div>
+              <div class="prompt-card">
+                <h3>S4</h3>
+                <pre><span class="prompt-instruction" lang="en">Provide the final proof using the provided draft proof.
+Return only the full by proof in the proof field. Work without tools.</span><span class="prompt-diagnostic" lang="en">Lean diagnostics:
+unexpected token &#x27;,&#x27;; expected term</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="pilot-grading" hidden>
+      <article>
+        <header>
+          <p class="slide-label">16문제 파일럿</p>
+          <h2>모델 제출본 채점 기준</h2>
+        </header>
+        <div class="slide-body">
+          <p>원래 정리문과 라이브러리 환경에서 아래 기준을 충족하면 원본과 다른 풀이도 통과한다.</p>
+          <ol class="grading-steps">
+            <li>제출 형식은 하나의 완전한 <code>by</code> 증명이다. <code>sorry</code>, <code>admit</code> 등 금지된 구문은 거절한다.</li>
+            <li>Lean에서 원래 정리가 오류 없이 컴파일되어야 한다.</li>
+            <li>정리의 간접 공리 의존성까지 확인해 허용된 공리만 쓰였는지 검사한다.</li>
+          </ol>
+          <div class="grading-example">
+            <h3><code>mathd_algebra_140</code>의 실제 통과 사례</h3>
+            <div class="prompt-grid">
+              <div class="prompt-card">
+                <h4>원본 증명</h4>
+                <pre><code>by
+  nlinarith [h₁ 0, h₁ 1, h₁ (-1)]</code></pre>
+              </div>
+              <div class="prompt-card">
+                <h4>Luna · S1 제출본 · 통과</h4>
+                <pre><code>by
+  rcases h₀ with ⟨ha, hb, hc⟩
+  have h0 := h₁ 0
+  have h1 := h₁ 1
+  have hm1 := h₁ (-1)
+  norm_num at h0
+  nlinarith [h0, h1, hm1]</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="pilot-results" hidden>
+      <article>
+        <header>
+          <p class="slide-label">16문제 파일럿 결과</p>
+          <h2>진단을 제공했을 때 통과율 12.5%p 상승</h2>
+        </header>
+        <div class="slide-body">
+          <p>같은 모델·문제·지시문으로 진단 유무를 짝지어 비교했다. 96쌍에서 통과율이 <strong>62.5% (60/96) → 75.0% (72/96)</strong>로 올랐다.</p>
+          <table class="pilot-checks" aria-label="파일럿 대응쌍의 조건별 검증 통과 결과">
+            <thead><tr><th scope="col">비교</th><th scope="col">진단 없음</th><th scope="col">진단 제공</th><th scope="col">실패 → 통과</th><th scope="col">통과 → 실패</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">오류 수정 지시 · S1 → S3</th><td>32/48</td><td>36/48</td><td>11쌍</td><td>7쌍</td></tr>
+              <tr><th scope="row">최종 증명 작성 지시 · S2 → S4</th><td>28/48</td><td>36/48</td><td>12쌍</td><td>4쌍</td></tr>
+            </tbody>
+          </table>
+          <p>파일럿에는 오류 유형별로 4문제가 있었다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="full142-design" hidden>
+      <article>
+        <header>
+          <p class="slide-label">142문제 확장 실험</p>
+          <h2>142문제 확장 실험 설계</h2>
+        </header>
+        <div class="slide-body">
+          <p>파일럿에서 관측한 진단 효과가 더 많은 문제에서도 나타나는지, 오류 유형에 따라 얼마나 달라지는지 확인했다.</p>
+          <table class="pilot-checks" aria-label="16문제 파일럿과 142문제 확장 실험 설계 비교">
+            <thead><tr><th scope="col">항목</th><th scope="col">16문제 파일럿</th><th scope="col">142문제 확장</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">문제 구성</th><td>miniF2F 8 · Arena Final 8</td><td>miniF2F 82 · Arena Final 60<br>파일럿 16문제를 포함해 다시 실행</td></tr>
+              <tr><th scope="row">모델과 지시</th><td colspan="2">Luna·Sol·Astra × S1–S4 · 도구 없이 증명 한 번 제출 · Lean 채점</td></tr>
+              <tr><th scope="row">입력 제시 방식</th><td>오류가 있는 Lean 초안</td><td>같은 Lean 초안을 기본으로,<br>오류가 있는 영어 풀이의 추가 여부도 비교</td></tr>
+              <tr><th scope="row">실행 규모</th><td>16 × 3 × 4 = 192회</td><td>142 × 3 × 4 × 2 = 3,408회</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+    <section id="condition-results-repair" hidden>
+      <article>
+        <header>
+          <p class="slide-label">파일럿·확장 실험 비교</p>
+          <h2>오류 수정 지시의 실제 결과</h2>
+        </header>
+        <div class="slide-body">
+          <div class="condition-example">
+            <p>같은 오류 초안 · <code>mathd_algebra_140</code>에서 쉼표가 두 번 들어간 <code>nlinarith [h₁ 0,, h₁ 1, h₁ (-1)]</code></p>
+            <p><q lang="en">Find and repair the error in the provided draft proof.</q> <span>초안에서 오류를 찾아 고치라고 명시했다.</span></p>
+          </div>
+          <div class="condition-table-wrap" tabindex="0" role="region" aria-label="S1와 S3 결과 비교표">
+            <table class="pilot-checks condition-table" aria-label="오류 수정 지시의 실제 결과">
+              <colgroup><col></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">GPT-6 모델</th>
+                  <th scope="colgroup" colspan="3" class="group-start">16문제 파일럿<span>형식 증명만</span></th>
+                  <th scope="colgroup" colspan="3" class="group-start">142문제 확장<span>형식 증명만</span></th>
+                  <th scope="colgroup" colspan="3" class="group-start">142문제 확장<span>오류가 있는 영어 풀이 추가</span></th>
+                </tr>
+                <tr><th scope="col" class="group-start">진단 없음<span>S1</span></th><th scope="col">진단 제공<span>S3</span></th><th scope="col">차이<span>%p</span></th><th scope="col" class="group-start">진단 없음<span>S1</span></th><th scope="col">진단 제공<span>S3</span></th><th scope="col">차이<span>%p</span></th><th scope="col" class="group-start">진단 없음<span>S1</span></th><th scope="col">진단 제공<span>S3</span></th><th scope="col">차이<span>%p</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Luna</th>
+                  <td class="group-start">6/16<span>37.50%</span></td>
+                  <td>8/16<span>50.00%</span></td>
+                  <td class="gain">+12.50</td>
+                  <td class="group-start">48/142<span>33.80%</span></td>
+                  <td>49/142<span>34.51%</span></td>
+                  <td class="gain">+0.70</td>
+                  <td class="group-start">54/142<span>38.03%</span></td>
+                  <td>64/142<span>45.07%</span></td>
+                  <td class="gain">+7.04</td>
+                </tr>
+                <tr><th scope="row">Sol</th>
+                  <td class="group-start">12/16<span>75.00%</span></td>
+                  <td>13/16<span>81.25%</span></td>
+                  <td class="gain">+6.25</td>
+                  <td class="group-start">112/142<span>78.87%</span></td>
+                  <td>114/142<span>80.28%</span></td>
+                  <td class="gain">+1.41</td>
+                  <td class="group-start">108/142<span>76.06%</span></td>
+                  <td>117/142<span>82.39%</span></td>
+                  <td class="gain">+6.34</td>
+                </tr>
+                <tr><th scope="row">Astra</th>
+                  <td class="group-start">14/16<span>87.50%</span></td>
+                  <td>15/16<span>93.75%</span></td>
+                  <td class="gain">+6.25</td>
+                  <td class="group-start">118/142<span>83.10%</span></td>
+                  <td>123/142<span>86.62%</span></td>
+                  <td class="gain">+3.52</td>
+                  <td class="group-start">118/142<span>83.10%</span></td>
+                  <td>126/142<span>88.73%</span></td>
+                  <td class="gain">+5.63</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">합계</th>
+                  <td class="group-start">32/48<span>66.67%</span></td>
+                  <td>36/48<span>75.00%</span></td>
+                  <td class="gain">+8.33</td>
+                  <td class="group-start">278/426<span>65.26%</span></td>
+                  <td>286/426<span>67.14%</span></td>
+                  <td class="gain">+1.88</td>
+                  <td class="group-start">280/426<span>65.73%</span></td>
+                  <td>307/426<span>72.07%</span></td>
+                  <td class="gain">+6.34</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="condition-note">표는 Lean 통과 건수 / 평가 건수다. 차이는 양쪽 모두 평가된 같은 문제에서 진단 제공 시 통과율 변화(%p)다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="condition-results-final" hidden>
+      <article>
+        <header>
+          <p class="slide-label">파일럿·확장 실험 비교</p>
+          <h2>최종 증명 작성 지시의 실제 결과</h2>
+        </header>
+        <div class="slide-body">
+          <div class="condition-example">
+            <p>같은 오류 초안 · <code>mathd_algebra_140</code>에서 쉼표가 두 번 들어간 <code>nlinarith [h₁ 0,, h₁ 1, h₁ (-1)]</code></p>
+            <p><q lang="en">Provide the final proof using the provided draft proof.</q> <span>주어진 초안을 바탕으로 최종 증명을 작성하라고 요청했다.</span></p>
+          </div>
+          <div class="condition-table-wrap" tabindex="0" role="region" aria-label="S2와 S4 결과 비교표">
+            <table class="pilot-checks condition-table" aria-label="최종 증명 작성 지시의 실제 결과">
+              <colgroup><col></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">GPT-6 모델</th>
+                  <th scope="colgroup" colspan="3" class="group-start">16문제 파일럿<span>형식 증명만</span></th>
+                  <th scope="colgroup" colspan="3" class="group-start">142문제 확장<span>형식 증명만</span></th>
+                  <th scope="colgroup" colspan="3" class="group-start">142문제 확장<span>오류가 있는 영어 풀이 추가</span></th>
+                </tr>
+                <tr><th scope="col" class="group-start">진단 없음<span>S2</span></th><th scope="col">진단 제공<span>S4</span></th><th scope="col">차이<span>%p</span></th><th scope="col" class="group-start">진단 없음<span>S2</span></th><th scope="col">진단 제공<span>S4</span></th><th scope="col">차이<span>%p</span></th><th scope="col" class="group-start">진단 없음<span>S2</span></th><th scope="col">진단 제공<span>S4</span></th><th scope="col">차이<span>%p</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Luna</th>
+                  <td class="group-start">3/16<span>18.75%</span></td>
+                  <td>7/16<span>43.75%</span></td>
+                  <td class="gain">+25.00</td>
+                  <td class="group-start">44/142<span>30.99%</span></td>
+                  <td>48/141<span>34.04%</span></td>
+                  <td class="gain">+2.84</td>
+                  <td class="group-start">38/142<span>26.76%</span></td>
+                  <td>50/142<span>35.21%</span></td>
+                  <td class="gain">+8.45</td>
+                </tr>
+                <tr><th scope="row">Sol</th>
+                  <td class="group-start">11/16<span>68.75%</span></td>
+                  <td>14/16<span>87.50%</span></td>
+                  <td class="gain">+18.75</td>
+                  <td class="group-start">101/142<span>71.13%</span></td>
+                  <td>114/141<span>80.85%</span></td>
+                  <td class="gain">+9.22</td>
+                  <td class="group-start">102/142<span>71.83%</span></td>
+                  <td>116/142<span>81.69%</span></td>
+                  <td class="gain">+9.86</td>
+                </tr>
+                <tr><th scope="row">Astra</th>
+                  <td class="group-start">14/16<span>87.50%</span></td>
+                  <td>15/16<span>93.75%</span></td>
+                  <td class="gain">+6.25</td>
+                  <td class="group-start">112/142<span>78.87%</span></td>
+                  <td>127/142<span>89.44%</span></td>
+                  <td class="gain">+10.56</td>
+                  <td class="group-start">114/142<span>80.28%</span></td>
+                  <td>123/142<span>86.62%</span></td>
+                  <td class="gain">+6.34</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">합계</th>
+                  <td class="group-start">28/48<span>58.33%</span></td>
+                  <td>36/48<span>75.00%</span></td>
+                  <td class="gain">+16.67</td>
+                  <td class="group-start">257/426<span>60.33%</span></td>
+                  <td>289/424<span>68.16%</span></td>
+                  <td class="gain">+7.55</td>
+                  <td class="group-start">254/426<span>59.62%</span></td>
+                  <td>289/426<span>67.84%</span></td>
+                  <td class="gain">+8.22</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="condition-note">표는 Lean 통과 건수 / 평가 건수다. 차이는 양쪽 모두 평가된 같은 문제에서 진단 제공 시 통과율 변화(%p)다. 형식 단독 S4의 Luna·Sol에서 검증기 오류가 각각 1건 있었다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="full142-results" hidden>
+      <article>
+        <header>
+          <p class="slide-label">142문제 확장 실험</p>
+          <h2>진단 제공 시 전체 통과율 5.99%p 상승</h2>
+        </header>
+        <div class="slide-body">
+          <p>같은 문제·모델·지시문·입력 제시 방식에서 Lean 진단 유무만 바꾼 1,702쌍을 비교했다.</p>
+          <dl class="result-metrics">
+            <div>
+              <dt>진단 없음</dt>
+              <dd><strong class="metric">62.81%</strong><span>1,069 / 1,702</span></dd>
+            </div>
+            <div>
+              <dt>진단 제공</dt>
+              <dd><strong class="metric">68.80%</strong><span>1,171 / 1,702</span></dd>
+            </div>
+            <div>
+              <dt>순통과 증가</dt>
+              <dd><strong class="metric">102건</strong><span>실패 → 통과 220쌍<br>통과 → 실패 118쌍</span></dd>
+            </div>
+          </dl>
+          <p>계획한 1,704쌍 중 검증기 오류가 남은 2쌍은 비교에서 제외했다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="full142-errors" hidden>
+      <article>
+        <header>
+          <p class="slide-label">142문제 확장 실험</p>
+          <h2>이름 참조 오류와 증명 단계 누락에서 상승폭이 가장 컸다</h2>
+        </header>
+        <div class="slide-body">
+          <table class="pilot-checks error-results" aria-label="오류 유형별 진단 제공 전후의 증명 통과율">
+            <thead><tr><th scope="col">초안 오류 유형</th><th scope="col" class="check-rate">비교 쌍</th><th scope="col" class="check-rate">진단 없음</th><th scope="col" class="check-rate">진단 제공</th><th scope="col" class="check-rate">통과율 차이</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이름 참조 오류</th><td class="check-rate">418</td><td class="check-rate">64.35%</td><td class="check-rate">74.88%</td><td class="check-rate gain"><strong>+10.53%p</strong></td></tr>
+              <tr><th scope="row">증명 단계 누락</th><td class="check-rate">432</td><td class="check-rate">49.77%</td><td class="check-rate">59.95%</td><td class="check-rate gain"><strong>+10.19%p</strong></td></tr>
+              <tr><th scope="row">타입 오류</th><td class="check-rate">420</td><td class="check-rate">64.05%</td><td class="check-rate">68.10%</td><td class="check-rate">+4.05%p</td></tr>
+              <tr><th scope="row">구문 오류</th><td class="check-rate">432</td><td class="check-rate">73.15%</td><td class="check-rate">72.45%</td><td class="check-rate loss">−0.69%p</td></tr>
+            </tbody>
+          </table>
+          <p>구문 오류에서는 실패→통과가 37쌍, 통과→실패가 40쌍으로 통과 수가 3건 줄었다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="lean-vs-natural-language" hidden>
+      <article>
+        <header>
+          <p class="slide-label">30문제 후속 실험 · 180회 완료</p>
+          <h2>Lean과 자연어 증명의 오류 진단·수정 비교</h2>
+        </header>
+        <div class="slide-body">
+          <p>같은 정리·가정 아래에서 <strong>같은 단계에 같은 수학적 오류</strong>를 넣고, 증명을 보여주는 언어만 바꾼다.</p>
+          <div class="prompt-grid grading-example">
+            <div class="prompt-card">
+              <h3>Lean 입력</h3>
+              <p>단계 번호가 붙은 Lean 증명과 공통 영어 설명</p>
+            </div>
+            <div class="prompt-card">
+              <h3>영어 입력</h3>
+              <p>같은 단계 번호가 붙은 영어 증명과 같은 공통 설명</p>
+            </div>
+          </div>
+          <p><strong>두 조건 모두 영어로 답했다.</strong> 오류 단계 번호, 구체적 원인, 타당한 국소 수정안을 제출했다. 모델명과 입력 조건을 가리고 채점해 세 항목을 모두 맞힌 비율을 비교했다.</p>
+          <p><strong>30문제 × 2가지 입력 × 3모델 = 180회.</strong> miniF2F 20문제와 Refactor Arena Final 10문제에서 Luna·Sol·Astra를 <code>medium</code>으로 실행했다. 두 조건 모두 도구와 Lean 진단 없이 답했다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="lean-vs-natural-language-results" hidden>
+      <article>
+        <header>
+          <p class="slide-label">30문제 후속 실험 결과</p>
+          <h2>Lean 증명 입력의 성공률이 3.3%p 높았다</h2>
+        </header>
+        <div class="slide-body">
+          <p>같은 문제·모델을 짝지은 90쌍에서 오류 단계, 원인, 수정안을 <strong>모두 맞힌 응답</strong>을 성공으로 집계했다.</p>
+          <table class="pilot-checks error-results" aria-label="표현 방식별 오류 진단 및 수정 성공 건수">
+            <thead><tr><th scope="col">GPT-6 모델</th><th scope="col" class="check-rate">Lean 증명만</th><th scope="col" class="check-rate">영어 증명만</th><th scope="col" class="check-rate">Lean만 성공</th><th scope="col" class="check-rate">영어만 성공</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Luna</th><td class="check-rate">21/30</td><td class="check-rate">20/30</td><td class="check-rate">5</td><td class="check-rate">4</td></tr>
+              <tr><th scope="row">Sol</th><td class="check-rate">30/30</td><td class="check-rate">28/30</td><td class="check-rate">2</td><td class="check-rate">0</td></tr>
+              <tr><th scope="row">Astra</th><td class="check-rate">30/30</td><td class="check-rate">30/30</td><td class="check-rate">0</td><td class="check-rate">0</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">합계</th><td class="check-rate"><strong>81/90 (90.0%)</strong></td><td class="check-rate"><strong>78/90 (86.7%)</strong></td><td class="check-rate">7</td><td class="check-rate">4</td></tr>
+            </tfoot>
+          </table>
+          <p><strong>79/90쌍에서 판정이 같았다.</strong> Luna는 문제마다 유리한 입력이 달랐고, Sol은 Lean에서만 2문제를 더 맞혔다. Astra는 양쪽 모두 30/30이었다.</p>
+        </div>
+      </article>
+    </section>
+    <section id="lean-vs-natural-language-sensitivity" hidden>
+      <article>
+        <header>
+          <p class="slide-label">30문제 후속 실험 · 민감도 분석</p>
+          <h2>표현 대응이 애매한 3문제를 제외하자 차이가 줄었다</h2>
+        </header>
+        <div class="slide-body">
+          <p>영어 풀이에서 교환법칙이나 연쇄법칙을 암묵적으로 적용했다고 읽을 수 있는 사례와, 분모 역할을 더 명시적으로 드러낸 사례를 제외해 다시 비교했다.</p>
+          <table class="pilot-checks error-results" aria-label="표현 대응에 주의가 필요한 문항을 제외한 민감도 분석">
+            <thead><tr><th scope="col">분석 대상</th><th scope="col" class="check-rate">Lean 증명만</th><th scope="col" class="check-rate">영어 증명만</th><th scope="col" class="check-rate">Lean − 영어</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">전체 30문제</th><td class="check-rate">81/90 (90.0%)</td><td class="check-rate">78/90 (86.7%)</td><td class="check-rate">+3.3%p</td></tr>
+              <tr><th scope="row">표현 대응이 애매한 3문제 제외</th><td class="check-rate">73/81 (90.1%)</td><td class="check-rate">72/81 (88.9%)</td><td class="check-rate"><strong>+1.2%p</strong></td></tr>
+            </tbody>
+          </table>
+          <p>선정한 30문제에서는 Lean 입력의 성공률이 소폭 높았고, 차이의 크기는 어떤 문항을 포함했는지에 따라 달라졌다. <a href="#lean-vs-natural-language-edge-cases">제외한 3문제의 실제 입력</a></p>
+        </div>
+      </article>
+    </section>
+    <section id="lean-vs-natural-language-edge-cases" hidden>
+      <article>
+        <header>
+          <p class="slide-label">30문제 후속 실험 · 민감도 분석</p>
+          <h2>제외한 3문제의 Lean·영어 입력</h2>
+        </header>
+        <div class="slide-body">
+          <div class="sensitivity-case">
+            <h3>1. 덧셈의 소거 방향 · <code>amc12_2001_p2</code> · 2단계</h3>
+            <div class="prompt-grid">
+              <div class="prompt-card"><h4>Lean 발췌</h4><pre><code>have hadd : 10 * a = a * b + a := Nat.add_left_cancel heq</code></pre></div>
+              <div class="prompt-card"><h4>영어 발췌</h4><blockquote lang="en">Use cancellation of a common left summand on Step 1 to deduce 10a = ab+a.</blockquote></div>
+            </div>
+            <p>공통항 <code>b</code>는 양변의 오른쪽에 있다. Lean의 왼쪽 소거 호출은 그대로 적용할 수 없지만, 영어에서는 두 합을 먼저 교환했다고 읽을 여지가 있었다.</p>
+          </div>
+          <div class="sensitivity-case">
+            <h3>2. 제곱근의 연쇄법칙 · <code>F053</code> · 5단계</h3>
+            <div class="prompt-grid">
+              <div class="prompt-card"><h4>Lean 발췌</h4><pre><code>convert Real.hasDerivAt_sqrt hpos.ne' using 1
+field_simp</code></pre></div>
+              <div class="prompt-card"><h4>영어 발췌</h4><blockquote lang="en">Apply the derivative rule for the square root itself at the nonzero argument 2x−1, and simplify.</blockquote></div>
+            </div>
+            <p>Lean 코드는 제곱근 자체의 미분 정리를 바로 적용한다. 영어는 직전 단계에서 안쪽 함수의 도함수 <code>2</code>를 구해 두었기에, 연쇄법칙 적용을 생략해 쓴 것으로 읽힐 수 있었다.</p>
+          </div>
+          <div class="sensitivity-case">
+            <h3>3. 교차곱의 분모 순서 · <code>mathd_algebra_267</code> · 3단계</h3>
+            <div class="prompt-grid">
+              <div class="prompt-card"><h4>Lean 발췌</h4><pre><code>(div_eq_div_iff hright hleft).mp h₂</code></pre></div>
+              <div class="prompt-card"><h4>영어 발췌</h4><blockquote lang="en">Apply cross multiplication to the assumed fraction equality, with first denominator x+2 and second denominator x−1.</blockquote></div>
+            </div>
+            <p>가정의 분모 순서는 <code>x−1</code>, <code>x+2</code>다. Lean은 뒤바뀐 순서를 인수로 드러내고, 영어는 실제 분모를 첫째·둘째로 명시해 오류를 더 직접적으로 보여준다.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="leanagent-ideas" hidden>
+      <article>
+        <header>
+          <p class="slide-label">후속 아이디어</p>
+          <h2>LeanAgent로 탐색할 문제</h2>
+        </header>
+        <div class="slide-body">
+          <p>사람과 모델이 함께 수학을 풀 때 어디서 막히는지 관찰하고, 원인을 좁혀 개선 방법을 시험해보려 한다.</p>
+          <div class="idea-map">
+            <div class="idea-hub">
+              <div>
+                <h3>LeanAgent</h3>
+                <p>사람·모델·Lean의<br>역할 설계</p>
+              </div>
+            </div>
+            <div class="idea-branch idea-people">
+              <h3>사용자와 위임 수준</h3>
+              <ul>
+                <li>계산, 전략 선택, 검증 중 어디까지 맡길까?</li>
+                <li>사용자의 수학 숙련도에 따라 맡길 범위가 달라질까?</li>
+              </ul>
+            </div>
+            <div class="idea-branch idea-checks">
+              <h3>Lean 검증과 비용</h3>
+              <ul>
+                <li>중간 추론 중 어떤 단계를 Lean으로 확인할 수 있을까?</li>
+                <li>형식화·검증·수정에 드는 시간에 비해 어떤 오류를 더 잡을까?</li>
+              </ul>
+            </div>
+            <div class="idea-branch idea-knowledge">
+              <h3>풀이 기록과 하네스</h3>
+              <ul>
+                <li>검증한 풀이와 근거를 저장해 관련 mathlib 정리와 함께 다시 쓸 수 있을까?</li>
+                <li>도구·메모리의 효과를 재고, 그 결과로 하네스를 개선할 수 있을까?</li>
+              </ul>
+            </div>
+            <div class="idea-branch idea-application">
+              <h3>응용 후보 · 행렬곱 최적화</h3>
+              <ul>
+                <li>예외 입력에서도 최적화 전후의 결과가 같을까?</li>
+                <li>어떤 크기의 행렬에서 속도 향상이 유지될까?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer aria-label="슬라이드 이동">
+    <a href="#contents">목차</a>
+    <output id="position" aria-live="polite"></output>
+    <button id="previous" type="button" aria-label="이전 슬라이드">←</button>
+    <button id="next" type="button" aria-label="다음 슬라이드">→</button>
+  </footer>
+  <script>
+    const slides = Array.from(document.querySelectorAll("main > section"));
+    const previous = document.getElementById("previous");
+    const next = document.getElementById("next");
+    let current = 0;
+
+    function showSlide() {
+      current = Math.max(0, slides.findIndex(slide => slide.id === location.hash.slice(1)));
+      slides.forEach((slide, index) => { slide.hidden = index !== current; });
+      document.getElementById("position").textContent = (current + 1) + " / " + slides.length;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    }
+
+    function move(step) {
+      const target = slides[current + step];
+      if (target) location.hash = target.id;
+    }
+
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        move(event.key === "ArrowRight" ? 1 : -1);
+      }
+    });
+    window.addEventListener("hashchange", showSlide);
+    showSlide();
+  </script>
+</body>
+</html>
