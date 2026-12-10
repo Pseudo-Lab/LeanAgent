@@ -1,0 +1,1713 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathematics in Lean 발표 자료</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+      color: #192745;
+      background: #e7e9ee;
+      --paper: #fdfbf5;
+      --ink: #192745;
+      --muted: #4f5c73;
+      --accent: #2d4981;
+      --rule: #cbd0d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: clamp(12px, 3vw, 36px);
+      display: grid;
+      place-items: center;
+    }
+
+    .deck {
+      width: min(100%, 72rem);
+      width: min(100%, 72rem, max(36rem, calc((100dvh - 8rem) * 16 / 9)));
+      container-type: inline-size;
+    }
+
+    .slide {
+      min-height: 56.25cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(24px, 7cqw, 84px);
+      background: var(--paper);
+      box-shadow: 0 12px 40px rgb(25 39 69 / 12%);
+      word-break: keep-all;
+    }
+
+    [hidden] { display: none !important; }
+
+    .cover {
+      color: var(--paper);
+      background-color: #1b2c53;
+      background-image:
+        linear-gradient(90deg, #1b2c53 35%, transparent),
+        linear-gradient(rgb(255 255 255 / 9%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 9%) 1px, transparent 1px);
+      background-size: auto, 32px 32px, 32px 32px;
+    }
+
+    .team {
+      margin: 0 0 1.1em;
+      color: #cedcf9;
+      font-size: clamp(1rem, 2cqw, 1.375rem);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1, h2 {
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+    }
+
+    h1 { font-size: clamp(2.35rem, 7.5cqw, 5.5rem); }
+    h2 { font-size: clamp(2rem, 5.5cqw, 4rem); }
+
+    .credit {
+      margin-top: 1em;
+      font-size: clamp(1.125rem, 2.5cqw, 1.75rem);
+    }
+
+    .credit time {
+      display: block;
+      margin-top: 0.35em;
+      color: #cedcf9;
+      font-size: 0.78em;
+      font-style: italic;
+    }
+
+    .agenda {
+      list-style: none;
+      margin: clamp(18px, 3.2cqw, 36px) 0 0;
+      padding: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .agenda li {
+      display: grid;
+      grid-template-columns: minmax(3.2em, 14%) 1fr;
+      align-items: baseline;
+      padding: clamp(12px, 1.8cqw, 20px) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .agenda li > div { grid-column: 2; }
+
+    .section-number {
+      color: var(--accent);
+      font-size: clamp(0.95rem, 2.3cqw, 1.65rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .agenda h3 { font-size: clamp(1.125rem, 2.8cqw, 2rem); }
+
+    .agenda p {
+      margin-top: 0.3em;
+      color: var(--muted);
+      font-size: clamp(0.95rem, 1.9cqw, 1.3rem);
+      line-height: 1.5;
+    }
+
+    .contents { padding-block: clamp(24px, 4.5cqw, 54px); }
+    .contents .agenda li { padding-block: clamp(10px, 1.35cqw, 15px); }
+
+    .glossary-steps li {
+      grid-template-columns: minmax(4.75rem, 17%) 1fr;
+    }
+
+    .source {
+      margin-top: 1em;
+      font-size: clamp(0.85rem, 1.5cqw, 1rem);
+    }
+
+    .source a { color: var(--accent); }
+
+    code {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    .lesson { padding: clamp(24px, 5.8cqw, 67px); }
+    .lesson h2 { font-size: clamp(1.65rem, 4.5cqw, 3.3rem); }
+
+    .chapter {
+      margin-bottom: 0.75em;
+      color: var(--accent);
+      font-size: clamp(0.85rem, 1.6cqw, 1.1rem);
+      font-weight: 700;
+    }
+
+    .lead, .takeaway {
+      font-size: clamp(1rem, 2.15cqw, 1.5rem);
+      line-height: 1.5;
+    }
+
+    .lead { margin-top: 0.65em; }
+    .takeaway { margin-top: 0.9em; color: var(--accent); }
+
+    .example { margin: clamp(14px, 2.5cqw, 28px) 0 0; min-width: 0; }
+    .example h3 {
+      font-size: clamp(1rem, 2cqw, 1.375rem);
+      line-height: 1.35;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: clamp(12px, 2cqw, 24px);
+      border-left: 3px solid var(--accent);
+      background: #eff1f6;
+      font-size: clamp(0.875rem, 2.05cqw, 1.45rem);
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    pre code { font-size: 1em; }
+    pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .example h3 + pre { margin-top: 0.5em; }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 clamp(16px, 2.7cqw, 32px);
+    }
+
+    .steps {
+      margin: clamp(14px, 2.4cqw, 27px) 0 0;
+      border-top: 1px solid var(--rule);
+      font-size: clamp(0.98rem, 2.1cqw, 1.45rem);
+    }
+
+    .steps > div {
+      display: grid;
+      grid-template-columns: minmax(9em, 37%) minmax(0, 1fr);
+      gap: 0.4em 1em;
+      align-items: baseline;
+      padding: 0.45em 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .steps dt { color: var(--muted); }
+    .steps dd { margin: 0; }
+
+    .cancellation-names {
+      margin-top: 0.4em;
+      font-size: clamp(0.85rem, 1.7cqw, 1.15rem);
+    }
+
+    .command-table {
+      width: 100%;
+      margin-top: clamp(14px, 2.4cqw, 27px);
+      border-collapse: collapse;
+      font-size: clamp(0.95rem, 2.1cqw, 1.45rem);
+      text-align: left;
+    }
+
+    .command-table th, .command-table td {
+      padding: 0.4em 0.65em 0.4em 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .command-table th { color: var(--muted); }
+
+    .type-highlight {
+      padding-inline: 0.13em;
+      border-radius: 3px;
+      background: #dce5f7;
+      color: #1c3971;
+    }
+
+    .result-type { background: #e3eee4; color: #23543d; }
+    .type-labels { margin-top: 0.5em; font-size: clamp(0.95rem, 1.7cqw, 1.2rem); }
+
+    .proof-types { margin: 0.5em 0 0; }
+    .proof-types > div {
+      padding: 0.4em 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .proof-types dt, samp {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(0.875rem, 1.95cqw, 1.35rem);
+    }
+
+    .proof-types dd {
+      margin: 0.1em 0 0;
+      color: var(--muted);
+      font-size: clamp(0.9rem, 1.65cqw, 1.2rem);
+    }
+
+    .eval-result { margin-top: 0.65em; line-height: 1.45; }
+    .error-message { color: #8b352d; }
+
+    .proof-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 0 clamp(16px, 2.7cqw, 32px);
+    }
+
+    .proof-layout.goals-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
+
+    .proof-layout pre {
+      padding: clamp(10px, 1.4cqw, 17px);
+      font-size: clamp(0.78rem, 1.5cqw, 1.1rem);
+      white-space: pre-wrap;
+    }
+
+    .command-table.proof-mapping, .goals-layout .command-table {
+      font-size: clamp(0.9rem, 1.65cqw, 1.15rem);
+    }
+
+    .proof-comparison { padding-block: clamp(22px, 3.2cqw, 40px); }
+    .command-table.proof-mapping { margin-top: clamp(12px, 1.4cqw, 18px); }
+    .goals-layout .command-table { margin-top: 0; }
+
+    #even-proof-code {
+      padding-block: clamp(12px, 1.4cqw, 18px);
+      font-size: clamp(0.78rem, 1.9cqw, 1.35rem);
+    }
+
+    .proof-line { display: inline-block; min-width: 100%; }
+    .proof-line.is-current { background: #dce5f7; color: #1c3971; }
+    [data-proof-focus] pre { white-space: pre; }
+    .proof-layout .steps > div { grid-template-columns: minmax(0, 1fr); gap: 0.12em; }
+    .proof-layout .example .steps { margin-top: 0; }
+    .proof-layout :is(.steps, .lead, .takeaway) {
+      font-size: clamp(0.95rem, 1.8cqw, 1.3rem);
+    }
+
+    .match-term { display: inline-block; width: 6ch; }
+
+    .worked-solution {
+      padding-block: clamp(22px, 3.8cqw, 44px);
+    }
+
+    .worked-solution h2 { font-size: clamp(1.65rem, 4cqw, 3rem); }
+    .worked-solution .lead { font-size: clamp(1rem, 1.85cqw, 1.35rem); }
+
+    .solution-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      gap: 0 clamp(16px, 2.7cqw, 32px);
+    }
+
+    .solution-layout pre {
+      padding: clamp(10px, 1.3cqw, 16px);
+      font-size: clamp(0.83rem, 1.44cqw, 1.06rem);
+      line-height: 1.38;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .solution-context, .solution-aside {
+      margin: 0.5em 0;
+      font-size: clamp(0.9rem, 1.55cqw, 1.15rem);
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .solution-aside { margin-top: 0.75em; }
+
+    .solution-trace {
+      margin-top: 0;
+      table-layout: fixed;
+      font-size: clamp(0.9rem, 1.65cqw, 1.2rem);
+    }
+
+    .solution-trace th:first-child { width: 35%; }
+    .solution-trace :is(th, td) {
+      padding: 0.28em 0.55em 0.28em 0;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .solution-trace tbody th { font-weight: 500; }
+    .solution-trace tbody th code { font-size: 0.86em; }
+
+    .solution-reason {
+      display: block;
+      margin-top: 0.16em;
+      color: var(--muted);
+      font-size: 0.88em;
+      line-height: 1.35;
+    }
+
+    .solution-done { color: #23543d; }
+
+    .speaker-notes {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-top: 2px solid var(--accent);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    .speaker-notes h2 { font-size: 1.125rem; letter-spacing: normal; }
+    .speaker-notes p { margin-top: 0.5em; }
+    .speaker-notes ul { margin-bottom: 0; padding-left: 1.4em; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid #a8b2c3;
+      border-radius: 6px;
+      color: var(--ink);
+      background: var(--paper);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    output { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+
+    @container (max-width: 640px) {
+      .comparison { grid-template-columns: minmax(0, 1fr); }
+      .steps > div { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @container (max-width: 760px) {
+      .proof-layout, .proof-layout.goals-layout, .solution-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .slide { min-height: min(70dvh, 30rem); }
+      .controls { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Mathematics in Lean 발표 자료">
+    <section class="slide cover" aria-labelledby="cover-title">
+      <p class="team">가짜연구소 LeanAgent</p>
+      <h1 id="cover-title" lang="en">Mathematics<br>in Lean</h1>
+      <p class="credit">권주원 <time datetime="12-06">12월 6일</time></p>
+      <template class="note-content">
+        <p>“<code>n</code>이 <code>k + k</code>라면 <code>m * n</code>은 <code>m * k + m * k</code>다. 이 계산으로 짝수임을 어떻게 증명하는지 Lean에서 따라가고, 같은 방식으로 <code>a * 0 = 0</code>도 유도해 보겠습니다.”</p>
+        <ul>
+          <li>25분 동안 <code>#check</code> 세 줄의 출력을 예측하고, 짝수 증명에서 <code>use m * k</code> 직후의 목표를 적는다.</li>
+          <li>30분 동안 가환환 예제에서 <code>rw</code> 두 번을 손으로 적용하고, <code>neg_add_cancel_left</code>와 <code>add_left_cancel</code>을 따라간다.</li>
+          <li>40분 동안 <code>mul_zero</code>를 먼저 손으로 유도한다. Lean으로 옮긴 뒤 <code>zero_mul</code>의 빈칸을 스스로 채운다.</li>
+          <li>25분 동안 소리 내어 리허설한다. 설명이 멈춘 줄 옆에 어떤 가정이 있었고 목표가 어떻게 바뀌었는지 한 문장으로 적는다.</li>
+        </ul>
+      </template>
+    </section>
+
+    <section class="slide contents" aria-labelledby="agenda-title">
+      <h2 id="agenda-title">목차</h2>
+      <ul class="agenda" role="list">
+        <li>
+          <div>
+            <h3>용어집을 만든 과정</h3>
+            <p>대한수학회 표제어와 교재 전체 영어 본문 대조</p>
+          </div>
+        </li>
+        <li>
+          <span class="section-number">1.2</span>
+          <div>
+            <h3>개요 (<span lang="en">Overview</span>)</h3>
+            <p>실제 학습 질문으로 값, 명제, 증명을 구분하고 짝수 예제 따라가기</p>
+          </div>
+        </li>
+        <li>
+          <span class="section-number">2.2</span>
+          <div>
+            <h3>대수 구조에서 항등식 증명하기</h3>
+            <p><code>mul_zero</code>의 목표 변화와 환·군 연습문제 12개 풀이</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="slide" aria-labelledby="glossary-title">
+      <h2 id="glossary-title">용어집을 만든 과정</h2>
+      <ul class="agenda glossary-steps" role="list">
+        <li>
+          <span class="section-number">10,150개</span>
+          <div>
+            <h3>대한수학회 용어 목록 확인</h3>
+            <p>표제어의 영문명과 한글 표기를 확인했다.</p>
+          </div>
+        </li>
+        <li>
+          <span class="section-number">43절</span>
+          <div>
+            <h3>교재 영어 본문과 대조</h3>
+            <p>13개 장의 도입부와 각 절에서 표제어를 찾았다. 대소문자와 복수형 차이도 반영했다.</p>
+          </div>
+        </li>
+        <li>
+          <span class="section-number">612개</span>
+          <div>
+            <h3>일치한 학회 표제어 정리</h3>
+            <p>학회 표기와 원문 위치를 기록하고, 1.2와 2.2의 한국어 칸은 실제로 확인한 표현만 채웠다.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="source"><a href="https://www.kms.or.kr/mathdict/list.html">대한수학회 수학용어 목록</a></p>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="function-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="function-title">함수 정의에서 <code>:=</code>는 대입인가?</h2>
+      <div class="comparison">
+        <div class="example">
+          <h3>함수 정의</h3>
+          <pre tabindex="0"><code>def f (x : ℕ) := x + 3</code></pre>
+        </div>
+        <div class="example">
+          <h3><code>#check f</code> 출력</h3>
+          <pre tabindex="0"><code>f (x : <mark class="type-highlight">ℕ</mark>) : <mark class="type-highlight result-type">ℕ</mark></code></pre>
+          <p class="type-labels"><mark class="type-highlight">입력 타입</mark>과 <mark class="type-highlight result-type">결과 타입</mark>을 모으면 <code>ℕ → ℕ</code></p>
+        </div>
+      </div>
+      <p class="takeaway"><code>:=</code>는 ‘다음과 같이 정의한다’는 뜻이다. 함수의 본문은 <code>x + 3</code>이고, <code>Nat</code>과 <code>ℕ</code>은 같은 자연수 타입을 가리킨다.</p>
+      <template class="note-content">
+        <p>정의에서 <code>x : ℕ</code>은 자연수가 입력으로 들어온다는 뜻이다. <code>#check f</code> 출력의 첫 <code>ℕ</code>을 입력에, 끝의 <code>ℕ</code>을 계산 결과에 대응시킨다.</p>
+        <p><code>Nat</code>은 Lean의 타입 이름이고 <code>ℕ</code>은 Mathlib의 표기다. 뒤에 나올 <code>∀ m n : Nat</code>과 <code>∀ m n : ℕ</code>도 같은 뜻이다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 타입과 명제</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="value-prop-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="value-prop-title"><code>#check</code>와 <code>#eval</code>은 무엇을 보여줄까?</h2>
+      <table class="command-table">
+        <thead><tr><th scope="col">명령</th><th scope="col">출력</th></tr></thead>
+        <tbody>
+          <tr><td><code>#check 2 + 2</code></td><td><code>2 + 2 : ℕ</code></td></tr>
+          <tr><td><code>#eval 2 + 2</code></td><td><code>4</code></td></tr>
+          <tr><td><code>#check 2 + 2 = 4</code></td><td><code>2 + 2 = 4 : <mark class="type-highlight">Prop</mark></code></td></tr>
+          <tr><td><code>#check 2 + 2 = 5</code></td><td><code>2 + 2 = 5 : <mark class="type-highlight">Prop</mark></code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><code>#check</code>는 타입을, <code>#eval</code>은 계산값을 보여 준다. 두 등식은 참·거짓이 달라도 둘 다 <code>Prop</code>이다.</p>
+      <template class="note-content">
+        <p>마지막 줄의 출력을 먼저 예측해 보게 한다. 등식 전체는 두 값이 같다고 주장하는 명제이므로, 참인 등식과 거짓인 등식 모두의 타입은 <code>Prop</code>이다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 타입과 명제</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="fermat-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="fermat-title">페르마의 마지막 정리 식은 어떻게 읽을까?</h2>
+      <div class="example">
+        <pre tabindex="0"><code>def FermatLastTheorem :=
+  ∀ x y z n : ℕ,              -- 대상
+    n &gt; 2 ∧ x * y * z ≠ 0 →   -- 조건
+    x ^ n + y ^ n ≠ z ^ n     -- 결론</code></pre>
+      </div>
+      <p class="lead"><strong>모든</strong> 자연수 <code>x, y, z, n</code>에 대해 다음이 성립한다.<br><code>n</code>이 2보다 크고 <code>x, y, z</code>가 모두 0이 아니면 <code>x ^ n + y ^ n</code>은 <code>z ^ n</code>과 같지 않다.</p>
+      <p class="takeaway"><code>∀</code>는 ‘모든’, <code>∧</code>는 ‘그리고’, <code>→</code>는 ‘이면’, <code>≠</code>는 ‘같지 않다’로 읽는다. 식 전체의 타입은 <code>Prop</code>이다.</p>
+      <template class="note-content">
+        <p>“처음에는 ‘어떤 자연수’로 읽었는데, 첫 기호 <code>∀</code>를 보고 ‘모든 자연수’로 고쳐 읽었습니다.” 그다음 <code>→</code> 앞의 조건과 뒤의 결론을 차례로 짚는다.</p>
+        <p><code>#check FermatLastTheorem</code>의 출력은 <code>FermatLastTheorem : Prop</code>이다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 타입과 명제</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="proof-type-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="proof-type-title">명제가 어떻게 증명의 타입이 될까?</h2>
+      <div class="comparison">
+        <div class="example">
+          <h3>콜론 오른쪽 읽기</h3>
+          <dl class="proof-types">
+            <div><dt>4 : ℕ</dt><dd><code>4</code>는 자연수다.</dd></div>
+            <div><dt>(2 + 2 = 4) : Prop</dt><dd>등식 <code>2 + 2 = 4</code>는 명제다.</dd></div>
+            <div><dt>easy : 2 + 2 = 4</dt><dd><code>easy</code>는 그 등식의 증명이다.</dd></div>
+          </dl>
+        </div>
+        <div class="example">
+          <h3>정리 선언 전체</h3>
+          <pre tabindex="0"><code>theorem easy : 2 + 2 = 4 :=
+  rfl
+
+theorem hard :
+    FermatLastTheorem := sorry</code></pre>
+        </div>
+      </div>
+      <p class="takeaway"><code>rfl</code>은 계산하면 양변이 같음을 확인한다. <code>#check hard</code>는 <code>hard : FermatLastTheorem</code>을 보여 주고, Lean은 선언에 <code>sorry</code> 경고를 낸다.</p>
+      <template class="note-content">
+        <p><code>:</code> 뒤에는 증명할 명제, <code>:=</code> 뒤에는 그 명제를 증명하는 항이 온다. <code>rfl</code>은 좌변의 <code>2 + 2</code>를 계산하면 우변 <code>4</code>와 같아서 이 등식의 증명이 된다.</p>
+        <p><code>sorry</code>는 증명이 비어 있는 자리를 표시한다. Lean은 선언한 타입을 확인해 보여 주며 <code>declaration uses `sorry`</code> 경고를 낸다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 명제를 증명하는 항</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-proof-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-proof-title">짝수에 자연수를 곱해도 짝수다</h2>
+      <p class="lead"><code>n</code>이 <code>k + k</code>라면 <code>m * n</code>은 <code>m * k + m * k</code>다.</p>
+      <div class="example">
+        <pre id="even-proof-code" tabindex="0" aria-label="짝수 예제 전체 Lean 코드"><code><span class="proof-line" data-step="statement">example : ∀ m n : Nat,</span>
+<span class="proof-line" data-step="statement">    Even n → Even (m * n) :=</span>
+<span class="proof-line" data-step="inputs">  fun m n ⟨k, (hk : n = k + k)⟩ ↦</span>
+<span class="proof-line" data-step="have">    have hmn : m * n = m * k + m * k :=</span>
+<span class="proof-line" data-step="have">      by</span>
+<span class="proof-line" data-step="have">        rw [hk, mul_add]</span>
+<span class="proof-line" data-step="show">    show ∃ l, m * n = l + l from</span>
+<span class="proof-line" data-step="show infer">      ⟨_, hmn⟩</span></code></pre>
+      </div>
+      <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 「증명항과 전술」의 첫 번째 짝수 예제</a></p>
+      <template class="note-content">
+        <p>앞 장에서는 <code>rfl</code>로 등식 하나를 증명했다. 이제는 짝수라는 증명을 받아 새 짝수 증명을 만든다. <code>n = 6</code>이면 <code>k = 3</code>이고 <code>hk</code>는 <code>6 = 3 + 3</code>의 증명이다. <code>m = 5</code>로 두면 <code>5 * 6 = 15 + 15</code>를 얻는다.</p>
+        <p>다음 다섯 장에서 같은 전체 코드를 보며 강조한 줄을 차례로 읽는다.</p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-statement-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-statement-title">짝수 명제는 어디서 끊어 읽을까?</h2>
+      <div class="proof-layout">
+        <div class="example" data-proof-focus="statement"><h3>짝수 예제 전체 코드</h3></div>
+        <dl class="example steps">
+          <div><dt>대상 <code>∀ m n : Nat,</code></dt><dd>모든 자연수 <code>m</code>, <code>n</code>에 대해. 쉼표 뒤에 명제가 온다.</dd></div>
+          <div><dt>가정 <code>Even n</code></dt><dd><code>Even</code>은 <code>n</code>을 받아 ‘<code>n</code>이 짝수다’라는 명제를 만드는 함수다.</dd></div>
+          <div><dt>결론 <code>Even (m * n)</code></dt><dd>괄호는 곱 전체를 <code>Even</code>의 입력 하나로 묶는다.</dd></div>
+        </dl>
+      </div>
+      <template class="note-content">
+        <p>쉼표는 <code>m</code>, <code>n</code>의 선언 전체를 본문과 가른다. 자연수에 적용할 때 <code>Even</code>은 자연수를 받아 <code>Prop</code>을 돌려주는 술어다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 코드와 한국어 풀이</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-inputs-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-inputs-title"><code>fun</code>은 무엇을 세 번째로 받을까?</h2>
+      <div class="proof-layout">
+        <div class="example" data-proof-focus="inputs"><h3>짝수 예제 전체 코드</h3></div>
+        <dl class="example steps">
+          <div><dt><code>fun</code>이 받는 세 입력</dt><dd><code>m : Nat</code>, <code>n : Nat</code>, <code>Even n</code>의 증명</dd></div>
+          <div><dt>정의를 펼친 <code>Even n</code></dt><dd><code>∃ <mark class="type-highlight">k</mark> : Nat, <mark class="type-highlight result-type">n = k + k</mark></code></dd></div>
+          <div><dt><code>⟨k, hk⟩</code>로 꺼내기</dt><dd><code>k</code>는 <code>n</code>의 절반에 해당하는 자연수이고, <code>hk</code>는 <code>n = k + k</code>의 증명에 붙인 이름이다.</dd></div>
+        </dl>
+      </div>
+      <template class="note-content">
+        <p>세 번째 입력만 패턴으로 받는다. <code>⟨k, hk⟩</code> 안에서 첫 이름은 증인, 둘째 이름은 그 증인이 맞다는 증명에 붙는다. <code>(hk : n = k + k)</code>에서 타입을 생략해도 Lean은 <code>Even n</code>의 정의에서 추론한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항과 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-have-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-have-title"><code>have</code>에서 <code>hmn</code>은 무엇의 이름일까?</h2>
+      <div class="proof-layout">
+        <div class="example" data-proof-focus="have"><h3>짝수 예제 전체 코드</h3></div>
+        <div class="example">
+          <dl class="steps">
+            <div><dt>시작</dt><dd><code>m * n = m * k + m * k</code></dd></div>
+            <div><dt><code>hk</code>로 다시 쓰기</dt><dd><code>m * (k + k) = m * k + m * k</code></dd></div>
+            <div><dt><code>mul_add</code>로 전개</dt><dd><code>m * k + m * k = m * k + m * k</code></dd></div>
+          </dl>
+          <p class="takeaway">들여쓴 <code>by</code>에서 등식을 증명한다. <code>hmn</code>은 그 증명의 이름이다.</p>
+        </div>
+      </div>
+      <template class="note-content">
+        <p><code>hk : n = k + k</code>로 왼쪽의 <code>n</code>을 <code>k + k</code>로 바꾼다. 분배법칙 <code>mul_add</code>를 적용하면 양변이 같은 식이 되어 <code>rw</code>가 목표를 닫는다. 들여쓰기가 끝나면 <code>hmn</code>을 다음 줄에서 쓸 수 있다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항과 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-show-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-show-title"><code>show … from</code>은 무엇을 내놓을까?</h2>
+      <div class="proof-layout">
+        <div class="example" data-proof-focus="show"><h3>짝수 예제 전체 코드</h3></div>
+        <dl class="example steps">
+          <div><dt><code>show</code> 뒤</dt><dd><code>Even (m * n)</code>을 펼친 명제를 쓴다.<br><code>∃ l, m * n = l + l</code></dd></div>
+          <div><dt><code>from</code> 뒤</dt><dd><strong>묶기</strong> 꺾쇠에 증인 <code>m * k</code>와 등식의 증명 <code>hmn</code>을 넣는다.</dd></div>
+        </dl>
+      </div>
+      <template class="note-content">
+        <p>앞의 <code>⟨k, hk⟩</code>에서는 <code>Even n</code>의 증명에서 두 항을 꺼냈다. 여기서는 새 증인 <code>m * k</code>와 등식의 증명 <code>hmn</code>을 묶어 <code>Even (m * n)</code>의 증명을 만든다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항과 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="even-infer-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="even-infer-title">Lean은 <code>_</code>가 <code>m * k</code>인 걸 어떻게 알까?</h2>
+      <div class="proof-layout">
+        <div class="example" data-proof-focus="infer"><h3>짝수 예제 전체 코드</h3></div>
+        <div class="example">
+          <dl class="steps">
+            <div><dt>기대하는 타입</dt><dd><code>m * n = <span class="match-term"><mark class="type-highlight">?l</mark></span> + <mark class="type-highlight">?l</mark></code></dd></div>
+            <div><dt><code>hmn</code>의 타입</dt><dd><code>m * n = <span class="match-term"><mark class="type-highlight result-type">m * k</mark></span> + <mark class="type-highlight result-type">m * k</mark></code></dd></div>
+          </dl>
+          <p class="lead"><code>⟨_, hmn⟩</code>에서 <code>_</code>를 채우면 <code>⟨m * k, hmn⟩</code>이다.</p>
+          <p class="takeaway">Lean이 두 타입을 맞춰 <code>?l</code>을 <code>m * k</code>로 정하는 과정을 <strong>단일화(unification)</strong>라고 한다.</p>
+        </div>
+      </div>
+      <template class="note-content">
+        <p><code>?l</code>은 아직 정해지지 않은 증인을 설명하기 위한 표기다. 꺾쇠 뒤쪽에 놓인 <code>hmn</code>의 타입이 두 <code>?l</code> 자리를 동시에 결정한다. 다음 장의 전술 증명에서는 <code>use m * k</code>가 증인을 명시한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항과 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson proof-comparison" aria-labelledby="styles-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="styles-title">같은 증명을 증명항과 전술로 쓰기</h2>
+      <div class="proof-layout">
+        <div class="example">
+          <h3>한 줄 증명항</h3>
+          <pre tabindex="0"><code>example : ∀ m n : Nat,
+    Even n → Even (m * n) :=
+  fun m n ⟨k, hk⟩ ↦ ⟨m * k, by rw [hk, mul_add]⟩</code></pre>
+        </div>
+        <div class="example">
+          <h3>전술 증명</h3>
+          <pre tabindex="0"><code>example : ∀ m n : Nat,
+    Even n → Even (m * n) := by
+  rintro m n ⟨k, hk⟩
+  use m * k
+  rw [hk]
+  ring</code></pre>
+        </div>
+      </div>
+      <table class="command-table proof-mapping">
+        <thead><tr><th scope="col">증명항에서 보이는 구조</th><th scope="col">전술에서 하는 일</th></tr></thead>
+        <tbody>
+          <tr><td><code>fun m n ⟨k, hk⟩ ↦</code></td><td><code>rintro m n ⟨k, hk⟩</code>로 변수와 가정을 받아 풀기</td></tr>
+          <tr><td><code>⟨m * k, …⟩</code>의 첫 칸</td><td><code>use m * k</code>로 짝수의 증인 고르기</td></tr>
+          <tr><td><code>by rw [hk, mul_add]</code></td><td><code>rw [hk]</code>와 <code>ring</code>으로 남은 등식 증명하기</td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway">증명항 안에서도 <code>by</code>로 일부를 전술에 맡길 수 있다. 전술 방식도 Lean이 검사할 증명항을 만든다.</p>
+      <template class="note-content">
+        <p>왼쪽의 마지막 꺾쇠에는 증인 <code>m * k</code>와 그 증인이 맞다는 등식의 증명이 들어간다. 오른쪽에서 <code>use m * k</code>까지 실행하면 그 등식만 남는다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항과 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson proof-comparison" aria-labelledby="intro-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="intro-title"><code>intro</code>, <code>intros</code>, <code>rintro</code>의 차이</h2>
+      <p class="lead">짝수 예제의 시작 목표 <code>∀ m n : Nat, Even n → Even (m * n)</code></p>
+      <table class="command-table proof-mapping">
+        <thead><tr><th scope="col">전술</th><th scope="col">하는 일</th><th scope="col">문맥에 들어오는 항</th></tr></thead>
+        <tbody>
+          <tr><td><code>intro m n hn</code></td><td>변수와 가정을 지정한 이름으로 받는다.</td><td><code>m</code>, <code>n</code>, <code>hn : Even n</code></td></tr>
+          <tr><td><code>intros</code></td><td>변수와 가정을 한꺼번에 받고 Lean이 이름을 붙인다.</td><td><code>m✝</code>, <code>n✝</code>, <code>a✝ : Even n✝</code></td></tr>
+          <tr><td><code>rintro m n ⟨k, hk⟩</code></td><td>짝수 가정을 받는 자리에서 패턴으로 푼다.</td><td><code>m</code>, <code>n</code>, <code>k : Nat</code>, <code>hk : n = k + k</code></td></tr>
+        </tbody>
+      </table>
+      <div class="proof-layout">
+        <div class="example">
+          <h3><code>intro m n hn</code> 직후</h3>
+          <pre tabindex="0"><code><mark class="type-highlight">hn : Even n</mark></code></pre>
+        </div>
+        <div class="example">
+          <h3><code>rcases hn with ⟨k, hk⟩</code> 직후</h3>
+          <pre tabindex="0"><code><mark class="type-highlight result-type">k : ℕ
+hk : n = k + k</mark></code></pre>
+        </div>
+      </div>
+      <p class="takeaway">이 예제에서 <code>rintro m n ⟨k, hk⟩</code>는 위 두 단계를 한 줄로 수행한다.</p>
+      <template class="note-content">
+        <p>왼쪽의 <code>hn</code>은 짝수라는 명제 전체의 증명이다. <code>rcases</code>로 <code>hn</code>을 풀면 증인 <code>k</code>와 그 증인이 맞다는 등식의 증명 <code>hk</code>가 문맥에 생긴다. 두 화면에서 목표는 <code>Even (m * n)</code>으로 같다.</p>
+        <p><code>intros</code>는 이 예제에서 자연수 변수 둘과 짝수 가정을 한꺼번에 들여온다. 짝수 가정을 펼치는 단계는 <code>rcases</code>로 따로 한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 짝수 예제의 증명 상태</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="goals-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="goals-title">전술 한 줄마다 달라지는 목표</h2>
+      <div class="proof-layout goals-layout">
+        <div class="example">
+          <h3>짝수 예제의 전술 증명</h3>
+          <pre tabindex="0"><code>example : ∀ m n : Nat,
+    Even n → Even (m * n) := by
+  rintro m n ⟨k, hk⟩
+  use m * k
+  rw [hk]
+  ring</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table">
+            <thead><tr><th scope="col">실행한 전술</th><th scope="col">남은 목표</th></tr></thead>
+            <tbody>
+              <tr><td><code>rintro m n ⟨k, hk⟩</code></td><td><code>Even (m * n)</code></td></tr>
+              <tr><td><code>use m * k</code></td><td><code>m * n = m * k + m * k</code></td></tr>
+              <tr><td><code>rw [hk]</code></td><td><code>m * (k + k) = m * k + m * k</code></td></tr>
+              <tr><td><code>ring</code></td><td>목표 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="takeaway">교재 주석은 ‘두 배’를 <code>2 * k</code>로 설명하고, Infoview는 같은 내용을 <code>hk : n = k + k</code>로 보여 준다.</p>
+      <template class="note-content">
+        <p>코드에서 커서를 각 전술 뒤에 놓고 Infoview의 목표를 읽는다. <code>rintro</code> 뒤에는 문맥에 <code>m n k : ℕ</code>와 <code>hk : n = k + k</code>가 있다. <code>rw [hk]</code>를 실행하기 전에 다음 목표를 말해 보게 한다.</p>
+        <p><code>2 * k</code>와 <code>k + k</code>는 모두 <code>k</code>의 두 배다. <code>Even</code>의 정의는 두 번째 표기를 쓰므로 다시 쓰기와 목표에도 덧셈 형태가 나타난다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명 상태와 자동화</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="proof-eval-title">
+      <p class="chapter">1.2 Overview 학습 기록</p>
+      <h2 id="proof-eval-title">증명에도 <code>#eval</code>을 쓸 수 있을까?</h2>
+      <div class="comparison">
+        <div class="example">
+          <h3>증명항 평가</h3>
+          <pre tabindex="0"><code>#eval easy
+#eval hard</code></pre>
+          <p class="eval-result error-message"><samp>Cannot evaluate, proofs are not computationally relevant</samp></p>
+        </div>
+        <div class="example">
+          <h3>등식의 참·거짓 판정</h3>
+          <pre tabindex="0"><code>#eval (2 + 2 = 4)</code></pre>
+          <p class="eval-result"><samp>true</samp></p>
+        </div>
+      </div>
+      <p class="takeaway">증명항의 평가는 두 명령 모두 오류가 난다. 오른쪽은 판정 가능한 자연수 등식이 참인지 계산한 결과다.</p>
+      <template class="note-content">
+        <p><code>easy</code>는 <code>2 + 2 = 4</code>라는 명제의 증명항이다. <code>#eval (2 + 2 = 4)</code>는 자연수의 등식을 판정하는 절차를 실행하고 <code>true</code>를 출력한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/c37cb984e0c1827f986978a2f61d96cc31e51a97/MIL/C01_Introduction/S02_Overview.lean">교재 1.2 증명항 예제</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="ring-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="ring-title">환의 덧셈은 가환군을 이룬다</h2>
+      <p class="lead"><strong>가환군(아벨 군)</strong>은 연산 순서를 바꿔도 결과가 같은 군이다. 정수의 덧셈 <code>(ℤ, +)</code>이 한 예다.</p>
+      <table class="command-table">
+        <thead><tr><th scope="col">구조</th><th scope="col">덧셈 <code>a + b = b + a</code></th><th scope="col">곱셈 <code>a * b = b * a</code></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">환 <code>[Ring R]</code></th><td>항상 성립</td><td>환에 따라 다름</td></tr>
+          <tr><th scope="row">가환환 <code>[CommRing R]</code></th><td>항상 성립</td><td>항상 성립</td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway">정수는 가환환이다. 정사각행렬은 환을 이루고, 곱셈에서는 <code>AB ≠ BA</code>일 수 있다.</p>
+      <template class="note-content">
+        <p>환에서 덧셈의 항등원은 <code>0</code>, <code>a</code>의 덧셈 역원은 <code>-a</code>다. 곱셈에는 결합법칙과 항등원 <code>1</code>이 있고, 분배법칙이 두 연산을 연결한다. 행렬의 덧셈에서도 순서를 바꿀 수 있다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 환의 공리</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="add-zero-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="add-zero-title"><code>zero_add</code>에서 <code>add_zero</code> 얻기</h2>
+      <div class="comparison">
+        <div class="example">
+          <h3><code>a + 0 = a</code>를 보이는 두 단계</h3>
+          <dl class="steps">
+            <div><dt><code>add_comm</code></dt><dd><code>a + 0 = 0 + a</code></dd></div>
+            <div><dt><code>zero_add</code></dt><dd><code>0 + a = a</code></dd></div>
+          </dl>
+        </div>
+        <div class="example">
+          <h3>Lean에서 증명하기</h3>
+          <pre tabindex="0"><code>variable (R : Type*) [Ring R]
+
+example (a : R) :
+    a + 0 = a := by
+  rw [add_comm, zero_add]</code></pre>
+        </div>
+      </div>
+      <template class="note-content">
+        <p><code>Ring</code>은 Mathlib의 타입 클래스 이름이고, <code>R</code>은 예제에서 붙인 타입 변수 이름이다. 이 증명에서는 환의 덧셈이 가환군이라는 성질을 쓴다.</p>
+        <p><code>add_comm</code>을 적용하면 목표가 <code>0 + a = a</code>로 바뀐다. <code>zero_add</code>를 적용하면 양변이 같아져 <code>rw</code>가 목표를 닫는다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 네임스페이스와 환의 기본 성질</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="namespace-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="namespace-title">같은 이름의 정리를 어떻게 구별할까?</h2>
+      <div class="proof-layout">
+        <div class="example">
+          <h3><code>MyRing</code> 안에서 선언</h3>
+          <pre tabindex="0"><code>namespace MyRing
+variable {R : Type*} [Ring R]
+
+theorem add_zero (a : R) : a + 0 = a := by
+  rw [add_comm, zero_add]
+
+end MyRing</code></pre>
+        </div>
+        <dl class="example steps">
+          <div><dt>기존 이름</dt><dd>Mathlib에 이미 <code>add_zero</code>가 있다.</dd></div>
+          <div><dt>전체 이름</dt><dd>네임스페이스 <code>MyRing</code> 안에서 선언한 정리의 전체 이름은 <code>MyRing.add_zero</code>다.</dd></div>
+          <div><dt>두 정리를 구별</dt><dd><code>MyRing.add_zero</code>는 방금 선언한 정리, <code>_root_.add_zero</code>는 Mathlib의 정리를 가리킨다.</dd></div>
+        </dl>
+      </div>
+      <div class="example">
+        <h3>블록 바깥에서 확인</h3>
+        <div class="comparison">
+          <pre tabindex="0"><code>#check MyRing.add_zero</code></pre>
+          <pre tabindex="0"><code>#check _root_.add_zero</code></pre>
+        </div>
+      </div>
+      <template class="note-content">
+        <p><code>#check</code>를 두 번 실행해 직접 선언한 정리와 라이브러리의 정리를 각각 확인한다. <code>_root_.</code>는 최상위 네임스페이스에서 이름을 찾으라는 표시다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 네임스페이스와 환의 기본 성질</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="automation-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="automation-title"><code>rw</code>로 가정을 쓰고 <code>ring</code>으로 계산한다</h2>
+      <div class="example">
+        <pre tabindex="0"><code>variable {R : Type*} [CommRing R]
+variable (a b c d : R)
+
+example (h₁ : c = d * a + b) (h₂ : b = a * d) :
+    c = 2 * a * d := by
+  rw [h₁, h₂]
+  ring</code></pre>
+      </div>
+      <p class="takeaway"><code>rw</code> 뒤의 목표는 <code>d * a + a * d = 2 * a * d</code>다.</p>
+      <template class="note-content">
+        <p><code>h₁</code>으로 <code>c</code>를 바꾼 뒤, 그 결과에 새로 드러난 <code>b</code>를 <code>h₂</code>로 바꾼다. 두 가정의 순서를 바꾸면 첫 단계에서 목표에 <code>b</code>가 없다는 점을 짚는다.</p>
+        <p><code>ring</code>은 가환 다항식 양변을 정규형으로 계산한다. 손으로는 <code>d * a</code>를 <code>a * d</code>로 바꿔 같은 항 두 개를 더하는 단계에 해당한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 가환환과 항등식</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="rewrite-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="rewrite-title"><code>rw</code>에 쓸 등식과 방향 고르기</h2>
+      <div class="example">
+        <pre tabindex="0"><code>theorem neg_add_cancel_left (a b : R) :
+    -a + (a + b) = b := by
+  rw [← add_assoc, neg_add_cancel, zero_add]</code></pre>
+      </div>
+      <dl class="steps">
+        <div><dt><code>← add_assoc</code></dt><dd><code>(-a + a) + b = b</code></dd></div>
+        <div><dt><code>neg_add_cancel</code></dt><dd><code>0 + b = b</code></dd></div>
+        <div><dt><code>zero_add</code></dt><dd><code>b = b</code></dd></div>
+      </dl>
+      <template class="note-content">
+        <p>이 코드부터 <code>namespace MyRing</code> 안의 <code>variable {R : Type*} [Ring R]</code>를 전제로 한다. 네임스페이스를 붙이면 교재에서 만든 <code>MyRing.add_zero</code>를 Mathlib의 같은 이름 정리와 구별할 수 있다.</p>
+        <p><code>add_assoc</code>의 기본 방향은 <code>(x + y) + z = x + (y + z)</code>다. 여기서는 <code>-a + a</code>를 만들려고 반대로 쓴다. 마지막에 <code>rw</code>가 반사성으로 목표를 닫는다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 네임스페이스와 환의 기본 성질</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="group-inverses-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="group-inverses-title">괄호를 옮겨 역원을 묶기</h2>
+      <table class="command-table">
+        <thead><tr><th scope="col">소거</th><th scope="col">괄호를 옮기는 방향</th><th scope="col">이어서 쓰는 정리</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">왼쪽 소거</th><td><code>← add_assoc</code><br><code>-a + (a + b) → (-a + a) + b</code></td><td><code>neg_add_cancel</code>, <code>zero_add</code></td></tr>
+          <tr><th scope="row">오른쪽 소거</th><td><code>add_assoc</code><br><code>(a + b) + -b → a + (b + -b)</code></td><td><code>add_neg_cancel</code>, <code>add_zero</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><code>←</code>는 정리 속 등식을 오른쪽에서 왼쪽으로 쓰라는 표시다.</p>
+      <div class="example">
+        <h3>오른쪽 소거 정리 이름과 <code>-b</code>의 위치</h3>
+        <dl class="steps cancellation-names">
+          <div><dt><code>add_neg_cancel_right</code></dt><dd><code>a + b + <mark class="type-highlight">-b</mark> = a</code></dd></div>
+          <div><dt><code>neg_add_cancel_right</code></dt><dd><code>a + <mark class="type-highlight">-b</mark> + b = a</code></dd></div>
+        </dl>
+      </div>
+      <template class="note-content">
+        <p><code>add_assoc</code>은 괄호를 옮겨 역원끼리 이웃하게 묶는다. 오른쪽 소거에서는 <code>b + -b</code>를 <code>0</code>으로 바꾸고 <code>a + 0 = a</code>를 쓴다.</p>
+        <p>다음 장에서는 왼쪽 소거 정리 <code>neg_add_cancel_left</code>를 사용해 <code>a + b = a + c</code>에서 공통 항 <code>a</code>를 없앤다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 환의 기본 성질</a>, <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Group/Defs.html#add_neg_cancel_right">Mathlib의 소거 정리</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="add-neg-right-solution-title" data-proof="add_neg_cancel_right">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="add-neg-right-solution-title">오른쪽에 더한 항을 역원으로 지우기</h2>
+      <p class="lead"><code>a</code>에 <code>b</code>를 더한 뒤 <code>-b</code>를 더하면 다시 <code>a</code>가 된다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem add_neg_cancel_right
+    (a b : R) :
+    a + b + -b = a := by
+  rw [add_assoc, add_neg_cancel,
+    add_zero]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="add_neg_cancel_right 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a + b + -b = a</code></td></tr>
+              <tr><th scope="row"><code>add_assoc</code></th><td><code>a + (b + -b) = a</code><span class="solution-reason">오른쪽의 <code>b</code>와 <code>-b</code>를 같은 괄호에 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>add_neg_cancel</code></th><td><code>a + 0 = a</code><span class="solution-reason"><code>b + -b</code>를 <code>0</code>으로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>a = a</code><span class="solution-reason"><code>a + 0</code>을 줄인다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="cancel-title" data-proof="add_left_cancel">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="cancel-title">등식 양변에서 같은 덧셈을 소거한다</h2>
+      <p class="lead">왼쪽에 같은 <code>a</code>를 더한 두 식이 같다면, 남는 <code>b</code>와 <code>c</code>도 같다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem add_left_cancel
+    {a b c : R}
+    (h : a + b = a + c) :
+    b = c := by
+  rw [← neg_add_cancel_left a b, h,
+    neg_add_cancel_left]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="add_left_cancel 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>b = c</code></td></tr>
+              <tr><th scope="row"><code>← neg_add_cancel_left a b</code></th><td><code>-a + (a + b) = c</code><span class="solution-reason">좌변 <code>b</code>를 펼쳐 <code>a + b</code>를 드러낸다.</span></td></tr>
+              <tr><th scope="row"><code>h</code></th><td><code>-a + (a + c) = c</code><span class="solution-reason">가정 <code>h</code>로 괄호 안 <code>a + b</code>를 <code>a + c</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>neg_add_cancel_left</code></th><td><code>c = c</code><span class="solution-reason">좌변의 <code>-a</code>와 <code>a</code>를 소거한다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p>목표에는 처음부터 <code>a + b</code>가 들어 있지 않다. 먼저 <code>b</code>와 같은 항을 넣어 <code>h</code>를 적용할 자리를 만든다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="add-right-solution-title" data-proof="add_right_cancel">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="add-right-solution-title">양변 오른쪽의 같은 덧셈 항을 소거하기</h2>
+      <p class="lead">오른쪽에 같은 <code>b</code>를 더한 두 식이 같다면, 남는 <code>a</code>와 <code>c</code>도 같다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem add_right_cancel
+    {a b c : R}
+    (h : a + b = c + b) :
+    a = c := by
+  rw [← add_neg_cancel_right a b, h,
+    add_neg_cancel_right]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="add_right_cancel 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a = c</code></td></tr>
+              <tr><th scope="row"><code>← add_neg_cancel_right a b</code></th><td><code>a + b + -b = c</code><span class="solution-reason">좌변 <code>a</code>를 펼쳐 <code>a + b</code>를 드러낸다.</span></td></tr>
+              <tr><th scope="row"><code>h</code></th><td><code>c + b + -b = c</code><span class="solution-reason">좌변의 <code>a + b</code>에 가정 <code>h</code>를 적용한다.</span></td></tr>
+              <tr><th scope="row"><code>add_neg_cancel_right</code></th><td><code>c = c</code><span class="solution-reason"><code>c</code> 오른쪽의 <code>b</code>와 <code>-b</code>를 소거한다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-zero-have-title" data-proof="mul_zero">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-zero-have-title"><code>mul_zero</code>에 필요한 보조 등식 만들기</h2>
+      <p class="lead">공통 항 <code>a * 0</code>이 양변 왼쪽에 있는 등식을 만든 뒤 소거한다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem mul_zero (a : R) :
+    a * 0 = 0 := by
+  have h :
+      a * 0 + a * 0 = a * 0 + 0 := by
+    rw [← mul_add, add_zero, add_zero]
+  rw [add_left_cancel h]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_zero 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a * 0 = 0</code></td></tr>
+              <tr><th scope="row"><code>have h</code></th><td><code>a * 0 + a * 0 = a * 0 + 0</code><span class="solution-reason">들여쓴 블록에서 증명할 보조 목표로 들어간다.</span></td></tr>
+              <tr><th scope="row"><code>← mul_add</code></th><td><code>a * (0 + 0) = a * 0 + 0</code><span class="solution-reason">왼쪽의 두 곱에서 공통 인수 <code>a</code>를 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>a * 0 = a * 0 + 0</code><span class="solution-reason">첫 적용은 왼쪽 괄호 안의 <code>0 + 0</code>을 줄인다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>a * 0 = a * 0</code><span class="solution-reason">두 번째는 오른쪽의 <code>a * 0 + 0</code>을 줄인다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p>이 장에서 소거를 바로 쓰려면 필요한 가정의 모양부터 보인다. 같은 항을 양변 왼쪽에 두는 이유는 앞 장의 <code>add_left_cancel</code>을 적용하기 위해서다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-zero-cancel-title" data-proof="mul_zero">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-zero-cancel-title"><code>mul_zero</code>에서 공통 항 소거하기</h2>
+      <p class="lead"><code>have</code> 블록을 나오면 보조 등식 <code>h</code>가 문맥에 들어오고 원래 목표로 돌아온다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem mul_zero (a : R) :
+    a * 0 = 0 := by
+  have h :
+      a * 0 + a * 0 = a * 0 + 0 := by
+    rw [← mul_add, add_zero, add_zero]
+  rw [add_left_cancel h]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_zero 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">have h 블록 종료</th><td><code>a * 0 = 0</code><span class="solution-reason"><code>h : a * 0 + a * 0 = a * 0 + 0</code>을 쓸 수 있다.</span></td></tr>
+              <tr><th scope="row"><code>add_left_cancel h</code></th><td><code>0 = 0</code><span class="solution-reason">증명된 <code>a * 0 = 0</code>을 목표의 왼쪽에 적용한다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+          <p class="solution-aside"><code>add_left_cancel h</code>는 <code>h</code>의 타입에서 공통 항 <code>a * 0</code>, 왼쪽에 남는 항 <code>a * 0</code>, 오른쪽에 남는 항 <code>0</code>을 추론한다.</p>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="zero-mul-solution-title" data-proof="zero_mul">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="zero-mul-solution-title">왼쪽에 곱한 0도 결과를 0으로 만든다</h2>
+      <p class="lead"><code>0 * a</code>를 공통 항으로 삼는다. 분배법칙으로 묶을 때 공통 인수 <code>a</code>는 오른쪽에 있다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem zero_mul (a : R) :
+    0 * a = 0 := by
+  have h :
+      0 * a + 0 * a = 0 * a + 0 := by
+    rw [← add_mul, add_zero, add_zero]
+  rw [add_left_cancel h]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="zero_mul 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>0 * a = 0</code></td></tr>
+              <tr><th scope="row"><code>have h</code></th><td><code>0 * a + 0 * a = 0 * a + 0</code><span class="solution-reason"><code>0 * a</code>가 양변 왼쪽에 있는 보조 등식을 증명한다.</span></td></tr>
+              <tr><th scope="row"><code>← add_mul</code></th><td><code>(0 + 0) * a = 0 * a + 0</code><span class="solution-reason">좌변에서 오른쪽 인수 <code>a</code>를 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>0 * a = 0 * a + 0</code><span class="solution-reason">좌변 괄호 안의 <code>0 + 0</code>을 줄인다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>0 * a = 0 * a</code><span class="solution-reason">우변의 <code>0 * a + 0</code>을 줄여 보조 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="zero-mul-cancel-title" data-proof="zero_mul">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="zero-mul-cancel-title"><code>zero_mul</code>에서 공통 항 소거하기</h2>
+      <p class="lead">문맥에 들어온 <code>h</code>의 양변 왼쪽에 <code>0 * a</code>가 있다. 이 항을 소거해 본래 목표를 얻는다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem zero_mul (a : R) :
+    0 * a = 0 := by
+  have h :
+      0 * a + 0 * a = 0 * a + 0 := by
+    rw [← add_mul, add_zero, add_zero]
+  rw [add_left_cancel h]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="zero_mul 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">have h 블록 종료</th><td><code>0 * a = 0</code><span class="solution-reason">문맥에 <code>h</code>가 추가되고 원래 목표로 돌아온다.</span></td></tr>
+              <tr><th scope="row"><code>add_left_cancel h</code></th><td><code>0 = 0</code><span class="solution-reason">공통 항 <code>0 * a</code>를 소거한 등식으로 좌변을 바꾼다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+          <p class="solution-aside"><code>h : 0 * a + 0 * a = 0 * a + 0</code>에서 <code>add_left_cancel h : 0 * a = 0</code>를 얻는다.</p>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="neg-eq-zero-solution-title" data-proof="neg_eq_of_add_eq_zero">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="neg-eq-zero-solution-title">더해서 0이 되는 두 번째 항은 첫째의 역원이다</h2>
+      <p class="lead"><code>a + b = 0</code>이면 <code>b</code>는 <code>a</code>의 덧셈 역원 <code>-a</code>다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem neg_eq_of_add_eq_zero
+    {a b : R}
+    (h : a + b = 0) :
+    -a = b := by
+  rw [← neg_add_cancel_left a b, h,
+    add_zero]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="neg_eq_of_add_eq_zero 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>-a = b</code></td></tr>
+              <tr><th scope="row"><code>← neg_add_cancel_left a b</code></th><td><code>-a = -a + (a + b)</code><span class="solution-reason">우변 <code>b</code>를 펼쳐 <code>a + b</code>를 만든다.</span></td></tr>
+              <tr><th scope="row"><code>h</code></th><td><code>-a = -a + 0</code><span class="solution-reason">우변 괄호의 <code>a + b</code>를 가정 <code>h</code>로 <code>0</code>으로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>add_zero</code></th><td><code>-a = -a</code><span class="solution-reason">우변의 <code>-a + 0</code>을 줄인다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="eq-neg-zero-solution-title" data-proof="eq_neg_of_add_eq_zero">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="eq-neg-zero-solution-title">합이 0이면 첫째 항도 둘째의 역원이다</h2>
+      <p class="lead"><code>a + b = 0</code>에서 <code>a = -b</code>를 얻는다. 앞에서 만든 역원 정리를 쓸 수 있도록 등식을 뒤집는다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem eq_neg_of_add_eq_zero
+    {a b : R}
+    (h : a + b = 0) :
+    a = -b := by
+  apply Eq.symm
+  apply neg_eq_of_add_eq_zero
+  rw [add_comm, h]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="eq_neg_of_add_eq_zero 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a = -b</code></td></tr>
+              <tr><th scope="row"><code>apply Eq.symm</code></th><td><code>-b = a</code><span class="solution-reason">목표 등식의 좌변과 우변을 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>apply neg_eq_of_add_eq_zero</code></th><td><code>b + a = 0</code><span class="solution-reason">이 정리에 필요한 가정 <code>b + a = 0</code>이 새 목표가 된다.</span></td></tr>
+              <tr><th scope="row"><code>add_comm</code></th><td><code>a + b = 0</code><span class="solution-reason">좌변을 가정 <code>h</code>에 있는 순서로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>h</code></th><td><code>0 = 0</code><span class="solution-reason">좌변 <code>a + b</code>를 가정대로 <code>0</code>으로 바꾼다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="neg-neg-solution-title" data-proof="neg_neg">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="neg-neg-solution-title">덧셈 역원을 두 번 취하면 원래 항이 된다</h2>
+      <p class="lead"><code>a</code>가 <code>-a</code>의 덧셈 역원이라는 사실을 <code>-a + a = 0</code>으로 확인한다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem neg_neg (a : R) :
+    - -a = a := by
+  apply neg_eq_of_add_eq_zero
+  rw [neg_add_cancel]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="neg_neg 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>- -a = a</code></td></tr>
+              <tr><th scope="row"><code>apply neg_eq_of_add_eq_zero</code></th><td><code>-a + a = 0</code><span class="solution-reason">앞서 증명한 정리에서 첫째 항은 <code>-a</code>, 둘째 항은 <code>a</code>다.</span></td></tr>
+              <tr><th scope="row"><code>neg_add_cancel</code></th><td><code>0 = 0</code><span class="solution-reason">좌변의 <code>-a + a</code>를 <code>0</code>으로 바꾼다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="sub-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="sub-title">같은 뺄셈 식에 다른 증명항을 쓴다</h2>
+      <div class="comparison">
+        <div class="example">
+          <h3>임의의 환에서 등식 정리 적용</h3>
+          <pre tabindex="0"><code>example (a b : R) :
+    a - b = a + -b :=
+  sub_eq_add_neg a b</code></pre>
+        </div>
+        <div class="example">
+          <h3>실수에서 정의를 펼쳐 확인</h3>
+          <pre tabindex="0"><code>example (a b : ℝ) :
+    a - b = a + -b :=
+  rfl</code></pre>
+        </div>
+      </div>
+      <p class="takeaway">실수의 예제에서 Lean은 양변이 계산으로 같은 항임을 확인한다.</p>
+      <template class="note-content">
+        <p>왼쪽은 두 식이 같다는 정리를 적용한다. 오른쪽은 실수 뺄셈의 정의를 펼치면 두 식이 같아지는 예다. 이 계산으로 확인하는 관계를 교재는 ‘정의적 동등성’이라고 부른다.</p>
+        <p>한 단계 더 진행하려면 임의의 환에서 <code>a - a = 0</code>을 <code>rw [sub_eq_add_neg, add_neg_cancel]</code>로 풀어 본다. 시간이 있으면 <code>2 * a = a + a</code>에 <code>← one_add_one_eq_two</code>와 <code>add_mul</code>을 같은 방식으로 적용한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 뺄셈과 정의적 동등성</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="self-sub-solution-title" data-proof="self_sub">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="self-sub-solution-title">자기 자신을 빼면 0이 된다</h2>
+      <p class="lead">환에서 자기 자신을 빼는 식을 자기 역원을 더하는 식으로 바꾼다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem self_sub (a : R) :
+    a - a = 0 := by
+  rw [sub_eq_add_neg, add_neg_cancel]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="self_sub 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a - a = 0</code></td></tr>
+              <tr><th scope="row"><code>sub_eq_add_neg</code></th><td><code>a + -a = 0</code><span class="solution-reason">좌변의 뺄셈 <code>a - a</code>를 <code>a + -a</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>add_neg_cancel</code></th><td><code>0 = 0</code><span class="solution-reason">앞서 만든 정리로 좌변을 <code>0</code>으로 바꾼다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="self-sub-real-solution-title" data-proof="self_sub_real">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="self-sub-real-solution-title">실수에서는 소거 증명항을 바로 쓸 수 있다</h2>
+      <p class="lead">실수의 뺄셈 정의를 펼치면 <code>a - a</code>와 <code>a + -a</code>가 같은 항이다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code></p>
+          <pre tabindex="0"><code>example (a : ℝ) : a - a = 0 := by
+  exact add_neg_cancel a</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="self_sub_real 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a - a = 0</code></td></tr>
+              <tr><th scope="row"><code>exact add_neg_cancel a</code></th><td><span class="solution-done">목표 없음</span><span class="solution-reason">앞에서 만든 증명항의 타입을 정의까지 펼쳐 목표와 대조한 뒤 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+          <p class="solution-aside">이 실수 예제는 같은 <code>self_sub</code> 연습문제에서 요구한 두 번째 풀이 방식이다.</p>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="two-mul-solution-title" data-proof="two_mul">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="two-mul-solution-title">2를 곱하는 것은 같은 항을 두 번 더하는 것이다</h2>
+      <p class="lead"><code>2</code>를 <code>1 + 1</code>로 바꿔 분배법칙을 적용한다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyRing</code><br><code>variable {R : Type*} [Ring R]</code></p>
+          <pre tabindex="0"><code>theorem two_mul (a : R) :
+    2 * a = a + a := by
+  rw [← one_add_one_eq_two, add_mul,
+    one_mul]</code></pre>
+          <p class="solution-aside">교재가 먼저 준 보조 정리</p>
+          <pre tabindex="0"><code>theorem one_add_one_eq_two :
+    1 + 1 = (2 : R) := by norm_num</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="two_mul 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>2 * a = a + a</code></td></tr>
+              <tr><th scope="row"><code>← one_add_one_eq_two</code></th><td><code>(1 + 1) * a = a + a</code><span class="solution-reason">좌변의 <code>2</code>를 <code>1 + 1</code>로 다시 쓴다.</span></td></tr>
+              <tr><th scope="row"><code>add_mul</code></th><td><code>1 * a + 1 * a = a + a</code><span class="solution-reason">오른쪽 인수 <code>a</code>를 덧셈 양쪽에 분배한다.</span></td></tr>
+              <tr><th scope="row"><code>one_mul</code></th><td><code>a + a = a + a</code><span class="solution-reason">같은 <code>1 * a</code> 두 곳을 <code>a</code>로 바꾼다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="group-axioms-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="group-axioms-title">군의 왼쪽 법칙에서 오른쪽 법칙을 유도한다</h2>
+      <p class="lead"><code>[Group G]</code>에서 아래 세 공리로부터 오른쪽 역원, 오른쪽 항등원, 곱의 역원 법칙을 차례로 얻는다.</p>
+      <dl class="steps">
+        <div><dt><code>mul_assoc</code></dt><dd><code>(a * b) * c = a * (b * c)</code></dd></div>
+        <div><dt><code>one_mul</code></dt><dd><code>1 * a = a</code></dd></div>
+        <div><dt><code>inv_mul_cancel</code></dt><dd><code>a⁻¹ * a = 1</code></dd></div>
+      </dl>
+      <p class="takeaway">덧셈 표기의 <code>AddGroup</code>에서는 같은 역할을 <code>add_assoc</code>, <code>zero_add</code>, <code>neg_add_cancel</code>이 맡는다.</p>
+      <template class="note-content">
+        <p>이어지는 코드는 <code>namespace MyGroup</code> 안에 순서대로 선언한다. <code>mul_inv_cancel</code>에서 만든 오른쪽 역원 법칙을 다음 풀이에서 재사용한다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 군의 공리와 전술</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-have-first-title" data-proof="mul_inv_cancel">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-have-first-title">오른쪽 역원 법칙에 필요한 보조 등식 세우기</h2>
+      <p class="lead"><code>x = a * a⁻¹</code>이면 가운데 역원 쌍을 소거해 <code>x * x = x</code>를 얻는다. 이 식에 왼쪽에서 <code>x⁻¹</code>을 곱하는 것이 <code>h</code>의 발상이다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_cancel (a : G) :
+    a * a⁻¹ = 1 := by
+  have h :
+      (a * a⁻¹)⁻¹ *
+        (a * a⁻¹ * (a * a⁻¹)) = 1 := by
+    rw [mul_assoc, ← mul_assoc a⁻¹ a,
+      inv_mul_cancel, one_mul,
+      inv_mul_cancel]
+  rw [← h, ← mul_assoc, inv_mul_cancel,
+    one_mul]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_cancel 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a * a⁻¹ = 1</code></td></tr>
+              <tr><th scope="row"><code>have h</code></th><td><code>(a * a⁻¹)⁻¹ * (a * a⁻¹ * (a * a⁻¹)) = 1</code><span class="solution-reason">왼쪽 역원 법칙을 적용할 수 있는 모양을 만들도록 보조 목표를 정한다.</span></td></tr>
+              <tr><th scope="row"><code>mul_assoc</code></th><td><code>(a * a⁻¹)⁻¹ * (a * (a⁻¹ * (a * a⁻¹))) = 1</code><span class="solution-reason">안쪽 곱에서 첫 <code>a * a⁻¹</code>의 괄호를 오른쪽으로 옮긴다.</span></td></tr>
+              <tr><th scope="row"><code>← mul_assoc a⁻¹ a</code></th><td><code>(a * a⁻¹)⁻¹ * (a * (a⁻¹ * a * a⁻¹)) = 1</code><span class="solution-reason">안쪽에 이어진 <code>a⁻¹</code>과 <code>a</code>를 같은 괄호에 묶는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-have-finish-title" data-proof="mul_inv_cancel">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-have-finish-title">왼쪽 역원 법칙으로 보조 등식을 닫기</h2>
+      <p class="lead">안쪽에 묶인 <code>a⁻¹ * a</code>를 1로 바꾸고, 밖에 남은 곱에 왼쪽 역원 법칙을 한 번 더 적용한다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_cancel (a : G) :
+    a * a⁻¹ = 1 := by
+  have h :
+      (a * a⁻¹)⁻¹ *
+        (a * a⁻¹ * (a * a⁻¹)) = 1 := by
+    rw [mul_assoc, ← mul_assoc a⁻¹ a,
+      inv_mul_cancel, one_mul,
+      inv_mul_cancel]
+  rw [← h, ← mul_assoc, inv_mul_cancel,
+    one_mul]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_cancel 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이어서 풀 보조 목표</th><td><code>(a * a⁻¹)⁻¹ * (a * (a⁻¹ * a * a⁻¹)) = 1</code></td></tr>
+              <tr><th scope="row"><code>inv_mul_cancel</code></th><td><code>(a * a⁻¹)⁻¹ * (a * (1 * a⁻¹)) = 1</code><span class="solution-reason">안쪽의 <code>a⁻¹ * a</code>를 <code>1</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>one_mul</code></th><td><code>(a * a⁻¹)⁻¹ * (a * a⁻¹) = 1</code><span class="solution-reason">안쪽의 <code>1 * a⁻¹</code>에서 <code>1</code>을 없앤다.</span></td></tr>
+              <tr><th scope="row"><code>inv_mul_cancel</code></th><td><code>1 = 1</code><span class="solution-reason"><code>x = a * a⁻¹</code>에 대한 <code>x⁻¹ * x = 1</code>을 적용해 보조 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-close-title" data-proof="mul_inv_cancel">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-close-title">보조 등식으로 오른쪽 역원 법칙 얻기</h2>
+      <p class="lead">원래 식의 오른쪽 <code>1</code>을 <code>h</code>로 펼쳐, 왼쪽 역원 법칙을 쓸 자리를 만든다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_cancel (a : G) :
+    a * a⁻¹ = 1 := by
+  have h :
+      (a * a⁻¹)⁻¹ *
+        (a * a⁻¹ * (a * a⁻¹)) = 1 := by
+    rw [mul_assoc, ← mul_assoc a⁻¹ a,
+      inv_mul_cancel, one_mul,
+      inv_mul_cancel]
+  rw [← h, ← mul_assoc, inv_mul_cancel,
+    one_mul]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_cancel 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">have h 블록 종료</th><td><code>a * a⁻¹ = 1</code><span class="solution-reason">보조 등식 <code>h</code>가 문맥에 추가된다.</span></td></tr>
+              <tr><th scope="row"><code>← h</code></th><td><code>a * a⁻¹ = (a * a⁻¹)⁻¹ * (a * a⁻¹ * (a * a⁻¹))</code><span class="solution-reason">우변의 <code>1</code>을 보조 등식의 좌변으로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>← mul_assoc</code></th><td><code>a * a⁻¹ = (a * a⁻¹)⁻¹ * (a * a⁻¹) * (a * a⁻¹)</code><span class="solution-reason">우변의 첫 두 묶음 <code>(a * a⁻¹)⁻¹</code>과 <code>a * a⁻¹</code>을 함께 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>inv_mul_cancel</code></th><td><code>a * a⁻¹ = 1 * (a * a⁻¹)</code><span class="solution-reason">묶은 두 항의 곱을 <code>1</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>one_mul</code></th><td><code>a * a⁻¹ = a * a⁻¹</code><span class="solution-reason">우변에서 <code>1</code>을 없앤다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-one-solution-title" data-proof="mul_one">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-one-solution-title">오른쪽에 1을 곱해도 원래 원소가 남는다</h2>
+      <p class="lead">좌변의 <code>1</code>을 <code>a⁻¹ * a</code>로 펼친 뒤, 앞에서 증명한 오른쪽 역원 법칙을 적용한다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_one (a : G) :
+    a * 1 = a := by
+  rw [← inv_mul_cancel a, ← mul_assoc,
+    mul_inv_cancel, one_mul]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_one 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>a * 1 = a</code></td></tr>
+              <tr><th scope="row"><code>← inv_mul_cancel a</code></th><td><code>a * (a⁻¹ * a) = a</code><span class="solution-reason">좌변의 <code>1</code>을 <code>a⁻¹ * a</code>로 펼친다.</span></td></tr>
+              <tr><th scope="row"><code>← mul_assoc</code></th><td><code>a * a⁻¹ * a = a</code><span class="solution-reason">좌변의 <code>a</code>와 <code>a⁻¹</code>을 같은 괄호에 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>mul_inv_cancel</code></th><td><code>1 * a = a</code><span class="solution-reason">앞에서 만든 오른쪽 역원 법칙을 좌변에 적용한다.</span></td></tr>
+              <tr><th scope="row"><code>one_mul</code></th><td><code>a = a</code><span class="solution-reason">좌변의 <code>1</code>을 없앤다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-rev-setup-title" data-proof="mul_inv_rev">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-rev-setup-title">곱의 역원에서는 원소의 순서를 뒤집는다</h2>
+      <p class="lead"><code>(a * b)⁻¹</code>의 후보 <code>b⁻¹ * a⁻¹</code> 앞에 <code>1</code>을 곱해도 값은 같다. 이 <code>1</code>을 펼친 뒤 괄호를 옮긴다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_rev (a b : G) :
+    (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
+  rw [← one_mul (b⁻¹ * a⁻¹),
+    ← inv_mul_cancel (a * b),
+    mul_assoc, mul_assoc,
+    ← mul_assoc b b⁻¹, mul_inv_cancel,
+    one_mul, mul_inv_cancel, mul_one]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_rev 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">시작 목표</th><td><code>(a * b)⁻¹ = b⁻¹ * a⁻¹</code></td></tr>
+              <tr><th scope="row"><code>← one_mul (b⁻¹ * a⁻¹)</code></th><td><code>(a * b)⁻¹ = 1 * (b⁻¹ * a⁻¹)</code><span class="solution-reason">후보 전체의 왼쪽에 <code>1</code>을 붙인다.</span></td></tr>
+              <tr><th scope="row"><code>← inv_mul_cancel (a * b)</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * b) * (b⁻¹ * a⁻¹)</code><span class="solution-reason">우변의 <code>1</code>을 <code>(a * b)⁻¹ * (a * b)</code>로 펼친다.</span></td></tr>
+              <tr><th scope="row"><code>mul_assoc</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * b * (b⁻¹ * a⁻¹))</code><span class="solution-reason">우변 가장 바깥 괄호를 오른쪽으로 옮긴다.</span></td></tr>
+              <tr><th scope="row"><code>mul_assoc</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * (b * (b⁻¹ * a⁻¹)))</code><span class="solution-reason">우변 안쪽의 <code>(a * b) * (b⁻¹ * a⁻¹)</code>에서 괄호를 한 번 더 옮긴다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-rev-close-title" data-proof="mul_inv_rev">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-rev-close-title">곱의 역원 후보에서 <code>b</code>와 <code>b⁻¹</code> 소거하기</h2>
+      <p class="lead">우변의 안쪽부터 소거해 <code>a * a⁻¹</code>이 이웃하도록 만든다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_rev (a b : G) :
+    (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
+  rw [← one_mul (b⁻¹ * a⁻¹),
+    ← inv_mul_cancel (a * b),
+    mul_assoc, mul_assoc,
+    ← mul_assoc b b⁻¹, mul_inv_cancel,
+    one_mul, mul_inv_cancel, mul_one]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_rev 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이어서 풀 목표</th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * (b * (b⁻¹ * a⁻¹)))</code></td></tr>
+              <tr><th scope="row"><code>← mul_assoc b b⁻¹</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * (b * b⁻¹ * a⁻¹))</code><span class="solution-reason">우변 안쪽의 <code>b * b⁻¹</code>을 한 괄호에 묶는다.</span></td></tr>
+              <tr><th scope="row"><code>mul_inv_cancel</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * (1 * a⁻¹))</code><span class="solution-reason"><code>b * b⁻¹</code>을 <code>1</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>one_mul</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * a⁻¹)</code><span class="solution-reason">안쪽의 <code>1 * a⁻¹</code>에서 <code>1</code>을 없앤다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson worked-solution" aria-labelledby="mul-inv-rev-last-title" data-proof="mul_inv_rev">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="mul-inv-rev-last-title">곱의 역원 후보에서 <code>a</code>와 <code>a⁻¹</code> 소거하기</h2>
+      <p class="lead">남은 역원 쌍 <code>a * a⁻¹</code>을 <code>1</code>로 줄이면 양변에 <code>(a * b)⁻¹</code>만 남는다.</p>
+      <div class="solution-layout">
+        <div class="example">
+          <h3>완성된 Lean 코드</h3>
+          <p class="solution-context"><code>namespace MyGroup</code><br><code>variable {G : Type*} [Group G]</code></p>
+          <pre tabindex="0"><code>theorem mul_inv_rev (a b : G) :
+    (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
+  rw [← one_mul (b⁻¹ * a⁻¹),
+    ← inv_mul_cancel (a * b),
+    mul_assoc, mul_assoc,
+    ← mul_assoc b b⁻¹, mul_inv_cancel,
+    one_mul, mul_inv_cancel, mul_one]</code></pre>
+        </div>
+        <div class="example">
+          <table class="command-table solution-trace" aria-label="mul_inv_rev 목표 변화">
+            <thead><tr><th scope="col">단계</th><th scope="col">직후 목표와 바뀐 부분</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">이어서 풀 목표</th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * (a * a⁻¹)</code></td></tr>
+              <tr><th scope="row"><code>mul_inv_cancel</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹ * 1</code><span class="solution-reason">이번에는 <code>a * a⁻¹</code>을 <code>1</code>로 바꾼다.</span></td></tr>
+              <tr><th scope="row"><code>mul_one</code></th><td><code>(a * b)⁻¹ = (a * b)⁻¹</code><span class="solution-reason">앞에서 만든 오른쪽 항등원 정리를 사용한다. 양변이 같아져 <code>rw</code>가 목표를 닫는다.</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <template class="note-content">
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2</a></p>
+      </template>
+    </section>
+
+    <section class="slide lesson" aria-labelledby="group-title">
+      <p class="chapter">2.2 대수 구조에서 항등식 증명하기</p>
+      <h2 id="group-title">군에서 곱의 역원은 순서를 뒤집는다</h2>
+      <div class="example">
+        <pre tabindex="0"><code>variable {G : Type*} [Group G]
+
+example (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
+  group</code></pre>
+      </div>
+      <p class="takeaway"><code>(a * b) * (b⁻¹ * a⁻¹)</code>에서 <code>b * b⁻¹</code>을 먼저 묶어 없앨 수 있다.</p>
+      <template class="note-content">
+        <p>먼저 식을 손으로 읽는다. 괄호를 옮겨 <code>a * (b * b⁻¹) * a⁻¹</code>을 만들고 역원으로 소거해 1을 얻는다. 교재 연습에서는 이 소거에 필요한 오른쪽 역원과 항등원 정리도 직접 유도한다.</p>
+        <p>덧셈으로 같은 패턴을 읽으면 <code>AddGroup</code>의 결합법칙, 왼쪽 항등원, 왼쪽 역원이 <code>-a + (a + b) = b</code>에 충분하다는 사실이 보인다. <code>group</code>은 곱셈군, <code>abel</code>은 가환 덧셈, <code>noncomm_ring</code>은 곱의 순서를 유지하는 환 계산에서 만나는 전술이다.</p>
+        <p class="source"><a href="https://github.com/Pseudo-Lab/mathematics_in_lean_source_ko/blob/59effd7f66f3e4986bab2b95c6bc13bf5a223a8e/MIL/C02_Basics/S02_Proving_Identities_in_Algebraic_Structures.lean">교재 2.2 군의 공리와 전술</a></p>
+      </template>
+    </section>
+
+    <nav class="controls" aria-label="슬라이드 이동" hidden>
+      <button type="button" id="previous" aria-keyshortcuts="ArrowLeft">← 이전</button>
+      <output id="position" aria-label="현재 슬라이드"></output>
+      <button type="button" id="next" aria-keyshortcuts="ArrowRight">다음 →</button>
+      <button type="button" id="notes-toggle" aria-controls="speaker-notes" aria-expanded="false" hidden>발표자 노트</button>
+    </nav>
+    <aside class="speaker-notes" id="speaker-notes" aria-labelledby="notes-title" hidden>
+      <h2 id="notes-title">발표자 노트</h2>
+      <div id="notes-body"></div>
+    </aside>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const controls = document.querySelector(".controls");
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    const position = document.querySelector("#position");
+    const notesToggle = document.querySelector("#notes-toggle");
+    const speakerNotes = document.querySelector("#speaker-notes");
+    const notesBody = document.querySelector("#notes-body");
+    const evenProof = document.querySelector("#even-proof-code");
+    let current = 0;
+
+    document.querySelectorAll("[data-proof-focus]").forEach((panel) => {
+      const proof = evenProof.cloneNode(true);
+      proof.removeAttribute("id");
+      proof.querySelectorAll(`[data-step~="${panel.dataset.proofFocus}"]`).forEach((line) => {
+        line.classList.add("is-current");
+      });
+      panel.append(proof);
+    });
+
+    function showNotes(open) {
+      const template = slides[current].querySelector(".note-content");
+      const visible = open && template !== null;
+      notesToggle.hidden = template === null;
+      notesToggle.setAttribute("aria-expanded", String(visible));
+      speakerNotes.hidden = !visible;
+      notesBody.replaceChildren();
+      if (visible) notesBody.append(template.content.cloneNode(true));
+    }
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, number) => {
+        slide.hidden = number !== current;
+      });
+      const focusedControl = document.activeElement;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      position.textContent = `${current + 1} / ${slides.length}`;
+      showNotes(false);
+
+      if (focusedControl === previous && previous.disabled && !next.disabled) next.focus();
+      if (focusedControl === next && next.disabled && !previous.disabled) previous.focus();
+    }
+
+    previous.addEventListener("click", () => showSlide(current - 1));
+    next.addEventListener("click", () => showSlide(current + 1));
+    notesToggle.addEventListener("click", () => showNotes(speakerNotes.hidden));
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target.closest?.("input, textarea, select, pre, [contenteditable]")) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showSlide(current + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+
+    controls.hidden = slides.length < 2;
+    showSlide(0);
+  </script>
+</body>
+</html>
