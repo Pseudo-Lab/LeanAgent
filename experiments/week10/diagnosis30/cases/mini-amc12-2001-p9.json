@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/amc12_2001_p9",
+  "key": "mini-amc12-2001-p9",
+  "source": "miniF2F",
+  "error_type": "reciprocal in function specialization",
+  "common": "Let f map the reals to the reals. Assume f(uv) = f(u)/v for all real u,v > 0 (h₀), and f(500) = 3 (h₁). Prove f(600) = 5/2.",
+  "lean": "by\n  -- Step 1\n  have hscale : (500 : ℝ) * (6 / 5) = 600 := by norm_num\n  -- Step 2\n  have hratio : f (500 * (6 / 5)) = f 500 / (6 / 5) := h₀ 500 (by norm_num) (5 / 6) (by norm_num)\n  -- Step 3\n  calc\n    f 600 = f 500 / (6 / 5) := by simpa only [hscale] using hratio\n    -- Step 4\n    _ = 5 / 2 := by norm_num [h₁]",
+  "english": "Step 1. Compute 500·(6/5) = 600.\n\nStep 2. Specialize the functional equation at u = 500 and v = 5/6, both positive, to get f(500·(6/5)) = f(500)/(6/5).\n\nStep 3. Use Step 1 in Step 2 to get f(600) = f(500)/(6/5).\n\nStep 4. Substitute f(500) = 3 and evaluate 3/(6/5) = 5/2.",
+  "rubric": {
+    "step": 2,
+    "reason": "The input 5/6 gives f(500·(5/6)) = f(500)/(5/6), which has a different argument and divisor from the claim.",
+    "correction": "Specialize at u = 500 and v = 6/5 to obtain the displayed equation.",
+    "alternatives": [
+      "Apply the rule at u = 600 and v = 5/6 to get f(500) = f(600)/(5/6), then rearrange to the displayed relationship or directly to f(600) = 5/2."
+    ]
+  },
+  "equivalence": "The functional rule, its two positivity premises and the displayed conclusion agree. Both drafts pass v = 5/6 to that rule while claiming the result for v = 6/5."
+}

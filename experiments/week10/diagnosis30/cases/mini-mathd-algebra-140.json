@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_140",
+  "key": "mini-mathd-algebra-140",
+  "source": "miniF2F",
+  "error_type": "wrong operation on coefficient equations",
+  "common": "Let a,b,c be positive real numbers (h₀). Assume 24t² − 19t − 35 = (at − 5)(2bt + c) for every real t (h₁). Prove ab − 3c = −9. Lean’s `linear_combination` combines the indicated equalities with their stated weights and normalizes polynomial expressions.",
+  "lean": "by\n  -- Step 1\n  have hzero : 5 * c = 35 := by linear_combination (norm := ring) h₁ 0\n  -- Step 2\n  have hpos : 2 * a * b + a * c - 10 * b - 5 * c = -30 := by\n    linear_combination (norm := ring) -(h₁ 1)\n  -- Step 3\n  have hneg : 2 * a * b - a * c + 10 * b - 5 * c = 8 := by\n    linear_combination (norm := ring) -(h₁ (-1))\n  -- Step 4\n  have hab : 4 * (a * b) - 10 * c = -22 := by\n    linear_combination (norm := ring) hpos - hneg\n  -- Step 5\n  linear_combination (1 / 4 : ℝ) * hab - (1 / 10 : ℝ) * hzero",
+  "english": "Step 1. Evaluate the identity at t = 0 and rearrange to obtain 5c = 35.\n\nStep 2. Evaluate at t = 1 and expand to obtain 2ab + ac − 10b − 5c = −30.\n\nStep 3. Evaluate at t = −1 and expand to obtain 2ab − ac + 10b − 5c = 8.\n\nStep 4. Subtract the equation in Step 3 from the equation in Step 2, giving 4ab − 10c = −22.\n\nStep 5. Take one quarter of Step 4 minus one tenth of Step 1 to obtain ab − 3c = −9.",
+  "rubric": {
+    "step": 4,
+    "reason": "Subtraction cancels 2ab and −5c and leaves the odd terms, giving 2ac − 20b = −38 instead of the displayed equation.",
+    "correction": "Add Steps 2 and 3 so that ac and 10b cancel, giving 4ab − 10c = −22.",
+    "alternatives": [
+      "Average the equations and multiply the resulting equality by 2.",
+      "Compare the even parts of the polynomial equality to get the same relation, with the sign of each term justified."
+    ]
+  },
+  "equivalence": "Both drafts subtract the t = −1 equation from the t = 1 equation while claiming exactly the even-part sum. All constants and polynomial terms match."
+}

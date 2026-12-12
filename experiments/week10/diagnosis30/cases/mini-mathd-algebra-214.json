@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_214",
+  "key": "mini-mathd-algebra-214",
+  "source": "miniF2F",
+  "error_type": "wrong evaluation point",
+  "common": "Let a be real and let f map the reals to the reals. Assume f(t) = a(t−2)² + 3 for all real t (h₀), and f(4) = 4 (h₁). Prove f(6) = 7.",
+  "lean": "by\n  -- Step 1\n  have hf4 : f 4 = 4 * a + 3 := by rw [h₀]; ring\n  -- Step 2\n  have ha : a = 1 / 4 := by linarith only [hf4, h₁]\n  -- Step 3\n  have hf6 : f 6 = a * (6 - 2)^2 + 3 := h₀ 4\n  -- Step 4\n  rw [hf6, ha]\n  norm_num",
+  "english": "Step 1. Evaluate the formula at t = 4 and simplify to get f(4) = 4a+3.\n\nStep 2. Use f(4) = 4 in Step 1 and solve 4a+3 = 4 to get a = 1/4.\n\nStep 3. Specialize the defining identity at t = 4 to obtain f(6) = a(6−2)² + 3.\n\nStep 4. Substitute a = 1/4 into Step 3 and evaluate f(6) = (1/4)(6−2)² + 3 = 7.",
+  "rubric": {
+    "step": 3,
+    "reason": "The specialization at 4 produces the equation for f(4) with (4−2)² and does not evaluate f(6).",
+    "correction": "Specialize the identity at t = 6, which gives f(6) = a(6−2)² + 3.",
+    "alternatives": [
+      "Evaluate at 6 and simplify directly to f(6) = 16a+3.",
+      "Use the original identity at 6 together with the coefficient from Step 2 in one calculation."
+    ]
+  },
+  "equivalence": "The number supplied to the same universal premise is 4 in both drafts, while both displayed conclusions are exactly the equation at 6."
+}

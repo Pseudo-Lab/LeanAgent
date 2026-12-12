@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_numbertheory_301",
+  "key": "mini-mathd-numbertheory-301",
+  "source": "miniF2F",
+  "error_type": "remainder rule with the wrong modulus factor",
+  "common": "Let j be a positive natural number, written as `j : ℕ+` and cast to naturals as `(j : ℕ)` in Lean. Prove (3(7j+3)) % 7 = 2, where % gives the natural remainder. `Nat.mul_add_mod_self_left` gives (ab+c) % a = c % a, and `Nat.mul_add_mod_self_right` gives (ab+c) % b = c % b.",
+  "lean": "by\n  -- Step 1\n  have he : 3 * (7 * (j : ℕ) + 3) = 7 * (3 * (j : ℕ)) + 9 := by ring\n  -- Step 2\n  have hr : 9 % 7 = 2 := by norm_num\n  -- Step 3\n  calc\n    (3 * (7 * (j : ℕ) + 3)) % 7 = (7 * (3 * (j : ℕ)) + 9) % 7 := congrArg (fun t : ℕ => t % 7) he\n    -- Step 4\n    _ = 9 % 7 := Nat.mul_add_mod_self_right 7 (3 * (j : ℕ)) 9\n    -- Step 5\n    _ = 2 := hr",
+  "english": "Step 1. Distribute the outer factor 3 to rewrite 3(7j+3) as 7(3j)+9.\n\nStep 2. Divide 9 by 7 to get remainder 2.\n\nStep 3. Take both sides of Step 1 modulo 7.\n\nStep 4. Use (ab+c) % b = c % b with a = 7, b = 3j and c = 9 to replace (7(3j)+9) % 7 by 9 % 7.\n\nStep 5. Use Step 2 to conclude the remainder is 2.",
+  "rubric": {
+    "step": 4,
+    "reason": "The chosen rule with b = 3j concerns remainders modulo 3j. The displayed equality is modulo 7, the other factor.",
+    "correction": "Use (ab+c) % a = c % a with a = 7 and the same b and c.",
+    "alternatives": [
+      "Commute 7·(3j) to (3j)·7, making 7 the second factor, then apply the rule modulo the second factor.",
+      "Use congruence modulo 7 and independently show 7·(3j) ≡ 0 modulo 7."
+    ]
+  },
+  "equivalence": "Both drafts use the same ordered factors and cite the identity for modulus equal to the second factor while keeping modulus 7 on both displayed sides."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/numbertheory_2dvd4expn",
+  "key": "mini-numbertheory-2dvd4expn",
+  "source": "miniF2F",
+  "error_type": "divisibility chain in the wrong order",
+  "common": "Let n be a natural number with n ≠ 0 (h₀). Prove 2 ∣ 4ⁿ, where u ∣ v means v is a multiple of u. If m ≤ n, then aᵐ divides aⁿ. Divisibility transitivity (`h.trans k` in Lean) composes u ∣ v followed by v ∣ w to get u ∣ w.",
+  "lean": "by\n  -- Step 1\n  have hn : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr h₀\n  -- Step 2\n  have hd : 2 ∣ (4 : ℕ) := by decide\n  -- Step 3\n  have hw : 4 ∣ (4 : ℕ)^n := by\n    simpa only [pow_one] using pow_dvd_pow (4 : ℕ) hn\n  -- Step 4\n  exact hw.trans hd",
+  "english": "Step 1. Because the natural number n is nonzero, 1 ≤ n.\n\nStep 2. Since 4 = 2·2, we have 2 ∣ 4.\n\nStep 3. Use 1 ≤ n to infer 4¹ ∣ 4ⁿ, then simplify 4¹ = 4.\n\nStep 4. Compose 4 ∣ 4ⁿ from Step 3 followed by 2 ∣ 4 from Step 2 to conclude 2 ∣ 4ⁿ.",
+  "rubric": {
+    "step": 4,
+    "reason": "In the displayed order the middle terms would have to be 4ⁿ and 2, so the two given divisibilities do not compose in that order.",
+    "correction": "Compose 2 ∣ 4 followed by 4 ∣ 4ⁿ, with common middle term 4.",
+    "alternatives": [
+      "From 4ⁿ = 4·4ⁿ⁻¹ and 4 = 2·2, exhibit the witness 2·4ⁿ⁻¹ for divisibility by 2."
+    ]
+  },
+  "equivalence": "Both drafts place the same two divisibilities in the same wrong order in a transitivity application, without changing either premise or the asserted result."
+}

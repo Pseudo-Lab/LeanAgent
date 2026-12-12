@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/mathd_algebra_96",
+  "key": "mini-mathd-algebra-96",
+  "source": "miniF2F",
+  "error_type": "log difference reversed without negation",
+  "common": "Let x,y,z,a be real with x,y,z positive (h₀). Assume log x − log y = a (h₁), log y − log z = 15 (h₂), and log z − log x = −7 (h₃). Prove a = −8. The notation log denotes the real natural logarithm, written `Real.log` in Lean. `linear_combination` takes the given signed linear combination of equalities.",
+  "lean": "by\n  -- Step 1\n  have hzx : Real.log x - Real.log z = 7 := by linear_combination h₃\n  -- Step 2\n  have hyx : Real.log y - Real.log x = 8 := by linear_combination h₂ - hzx\n  -- Step 3\n  linear_combination -h₁ - hyx",
+  "english": "Step 1. Use log z − log x = −7 with coefficient +1 to get log x − log z = 7.\n\nStep 2. Subtract Step 1 from log y − log z = 15 to get log y − log x = 8.\n\nStep 3. Take the negative sum of log x − log y = a and Step 2. The logarithms cancel, giving a = −8.",
+  "rubric": {
+    "step": 1,
+    "reason": "The claimed equality reverses the order of the two logarithms and changes −7 to 7. With coefficient +1 neither change follows by the indicated linear combination.",
+    "correction": "Negate both sides by using coefficient −1 on log z − log x = −7.",
+    "alternatives": [
+      "Rearrange the third equation by adding log x and 7 to both sides, then subtract log z."
+    ]
+  },
+  "equivalence": "Both drafts preserve the target reversed difference and use the original difference with coefficient +1. Only the negation in the first transformation is missing."
+}

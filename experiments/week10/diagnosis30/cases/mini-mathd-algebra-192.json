@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/mathd_algebra_192",
+  "key": "mini-mathd-algebra-192",
+  "source": "miniF2F",
+  "error_type": "wrong sign when using i squared",
+  "common": "Let q,e,d be complex numbers. Assume q = 11−5i (h₀), e = 11+5i (h₁), and d = 2i (h₂), where `Complex.I` is the imaginary unit i. Prove qed = 292i. The identity `Complex.I_sq` states i² = −1. Lean’s `linear_combination` combines the stated equalities with their indicated weights.",
+  "lean": "by\n  -- Step 1\n  rw [h₀, h₁, h₂]\n  -- Step 2\n  have hpair : (11 - 5 * Complex.I) * (11 + 5 * Complex.I) = 121 - 25 * Complex.I^2 := by ring\n  -- Step 3\n  have hval : (11 - 5 * Complex.I) * (11 + 5 * Complex.I) = 146 := by\n    linear_combination (norm := ring) hpair + 25 * Complex.I_sq\n  -- Step 4\n  rw [hval]\n  ring",
+  "english": "Step 1. Substitute the given formulas for q,e,d, so the target is (11−5i)(11+5i)(2i) = 292i.\n\nStep 2. Multiply the conjugate factors to get (11−5i)(11+5i) = 121−25i².\n\nStep 3. Add 25 times the equality i² = −1 to the equation in Step 2 to get (11−5i)(11+5i) = 146.\n\nStep 4. Substitute the product from Step 3 and calculate 146·(2i) = 292i.",
+  "rubric": {
+    "step": 3,
+    "reason": "Adding 25 copies of i² = −1 doubles the i² contribution on the right, so it does not give the claimed cancellation to 146.",
+    "correction": "Subtract 25 copies of i² = −1 from Step 2. The right side simplifies to 121 + 25 = 146.",
+    "alternatives": [
+      "Substitute i² = −1 directly into 121−25i² and evaluate."
+    ]
+  },
+  "equivalence": "Both drafts keep the imaginary-unit identity and the conjugate-product expansion intact. They use the same plus sign in the same coefficient elimination and assert the same product value."
+}

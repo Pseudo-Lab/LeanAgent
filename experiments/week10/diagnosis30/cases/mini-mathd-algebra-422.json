@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_422",
+  "key": "mini-mathd-algebra-422",
+  "source": "miniF2F",
+  "error_type": "reversed inverse composition",
+  "common": "Let σ be a bijection of the reals with inverse σ⁻¹, and let x be real. Assume σ(t) = 5t − 12 for all real t (h₀), and σ(x+1) = σ⁻¹(x) (h₁). Prove x = 47/24. Lean writes the inverse as `σ.symm`. Here `apply_symm_apply` is σ(σ⁻¹(t)) = t, and `symm_apply_apply` is σ⁻¹(σ(t)) = t.",
+  "lean": "by\n  -- Step 1\n  have htrans : σ (σ (x + 1)) = σ (σ.symm x) := congrArg σ h₁\n  -- Step 2\n  have hcancel : σ (σ (x + 1)) = x := htrans.trans (σ.symm_apply_apply x)\n  -- Step 3\n  have hinner : σ (x + 1) = 5 * (x + 1) - 12 := h₀ (x + 1)\n  -- Step 4\n  have hlin : 5 * (5 * (x + 1) - 12) - 12 = x := by\n    rw [hinner] at hcancel\n    exact (h₀ (5 * (x + 1) - 12)).symm.trans hcancel\n  -- Step 5\n  linarith only [hlin]",
+  "english": "Step 1. Apply σ to both sides of σ(x+1) = σ⁻¹(x), giving σ(σ(x+1)) = σ(σ⁻¹(x)).\n\nStep 2. Continue the equality from Step 1 with σ⁻¹(σ(x)) = x to obtain σ(σ(x+1)) = x.\n\nStep 3. Evaluate the inner σ(x+1) by the given formula, obtaining σ(x+1) = 5(x+1) − 12.\n\nStep 4. Substitute Step 3 for the inner application in Step 2 and evaluate the outer σ to obtain 5(5(x+1) − 12) − 12 = x.\n\nStep 5. Solve the resulting linear equation to get x = 47/24.",
+  "rubric": {
+    "step": 2,
+    "reason": "The middle terms do not match: Step 1 ends at σ(σ⁻¹(x)), while the cited inverse identity starts at σ⁻¹(σ(x)).",
+    "correction": "Use the forward-after-inverse identity σ(σ⁻¹(x)) = x to continue the equality.",
+    "alternatives": [
+      "Rewrite the right side of Step 1 directly using the right-inverse law.",
+      "State equality transitivity with the correctly ordered intermediate composition."
+    ]
+  },
+  "equivalence": "Both drafts cite the same true inverse identity in the wrong composition order as the second equality of a transitivity chain."
+}

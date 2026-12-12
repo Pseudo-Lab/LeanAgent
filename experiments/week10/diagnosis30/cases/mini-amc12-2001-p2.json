@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/amc12_2001_p2",
+  "key": "mini-amc12-2001-p2",
+  "source": "miniF2F",
+  "error_type": "cancel from the wrong side of a sum",
+  "common": "Let a,b,n be natural numbers. Assume 1 ≤ a ≤ 9 (h₀), 0 ≤ b ≤ 9 (h₁), n = 10a+b (h₂), and n = ab+a+b (h₃). Prove b = 9. `Nat.add_right_cancel` cancels a common right summand from U+C = V+C, and `Nat.add_left_cancel` cancels a common left summand from C+U = C+V. A positive common factor can be cancelled from both sides of a natural-number product equality.",
+  "lean": "by\n  -- Step 1\n  have heq : 10 * a + b = a * b + a + b := h₂.symm.trans h₃\n  -- Step 2\n  have hadd : 10 * a = a * b + a := Nat.add_left_cancel heq\n  -- Step 3\n  have hmul : a * 10 = a * (b+1) := by\n    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm a 10]\n    exact hadd\n  -- Step 4\n  have hcancel : 10 = b + 1 := Nat.eq_of_mul_eq_mul_left (by omega : 0 < a) hmul\n  -- Step 5\n  omega",
+  "english": "Step 1. Equate the two expressions for n to get 10a+b = (ab+a)+b.\n\nStep 2. Use cancellation of a common left summand on Step 1 to deduce 10a = ab+a.\n\nStep 3. Factor a on the right of Step 2 and commute the factors on the left, yielding a·10 = a(b+1).\n\nStep 4. Since a ≥ 1, cancel the positive common factor a in Step 3 to get 10 = b+1.\n\nStep 5. Solve 10 = b+1 to get b = 9.",
+  "rubric": {
+    "step": 2,
+    "reason": "As written, Step 1 places the common b on the right. The indicated left-cancellation rule requires a common left summand, so it does not apply to the displayed equation.",
+    "correction": "Cancel the common right summand b to obtain 10a = ab+a.",
+    "alternatives": [
+      "Commute the two outer additions to put b first on both sides, then use left cancellation."
+    ]
+  },
+  "equivalence": "The same equality as written is passed to left cancellation in both languages, without commuting the two outer sums. The conclusion covers the same two uncancelled terms."
+}

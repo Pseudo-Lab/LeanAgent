@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_267",
+  "key": "mini-mathd-algebra-267",
+  "source": "miniF2F",
+  "error_type": "denominator order swapped in cross multiplication",
+  "common": "Let x be real with x ≠ 1 (h₀) and x ≠ −2 (h₁). Assume (x+1)/(x−1) = (x−2)/(x+2) (h₂). Prove x = 0. For nonzero B and D, `div_eq_div_iff` takes its nonzero hypotheses in denominator order B then D and gives A/B = C/D if and only if AD = CB.",
+  "lean": "by\n  -- Step 1\n  have hleft : x - 1 ≠ 0 := sub_ne_zero.mpr h₀\n  -- Step 2\n  have hright : x + 2 ≠ 0 := by\n    intro hx\n    exact h₁ (by linarith only [hx])\n  -- Step 3\n  have hcross : (x + 1) * (x + 2) = (x - 2) * (x - 1) := (div_eq_div_iff hright hleft).mp h₂\n  -- Step 4\n  have hlin : 6 * x = 0 := by nlinarith only [hcross]\n  -- Step 5\n  linarith only [hlin]",
+  "english": "Step 1. Use x ≠ 1 to infer x−1 ≠ 0.\n\nStep 2. Use x ≠ −2 to infer x+2 ≠ 0, since x+2 = 0 would give x = −2.\n\nStep 3. Apply cross multiplication to the assumed fraction equality, with first denominator x+2 and second denominator x−1. This gives (x+1)(x+2) = (x−2)(x−1).\n\nStep 4. Expand both sides of Step 3 and cancel x² and 2 to get 6x = 0.\n\nStep 5. Divide 6x = 0 by 6 to obtain x = 0.",
+  "rubric": {
+    "step": 3,
+    "reason": "The hypothesis has denominator x−1 on the left and x+2 on the right. The displayed rule with the swapped denominator slots applies to a different quotient equation.",
+    "correction": "Use x−1 ≠ 0 for the first denominator and x+2 ≠ 0 for the second, giving the displayed cross product.",
+    "alternatives": [
+      "Reverse the entire input equality, including its numerators and denominators, apply the rule with the reversed denominator order, then reverse the resulting cross-product equality.",
+      "Multiply both sides by the common nonzero product (x−1)(x+2) and cancel the appropriate denominator in each term."
+    ]
+  },
+  "equivalence": "Both drafts reverse only the placement of the two denominator premises. The input equality and claimed cross product retain their original sides in both representations."
+}

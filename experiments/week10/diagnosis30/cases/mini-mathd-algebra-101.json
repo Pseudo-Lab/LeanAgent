@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/mathd_algebra_101",
+  "key": "mini-mathd-algebra-101",
+  "source": "miniF2F",
+  "error_type": "different factor in product sign",
+  "common": "Let x be real and assume x² − 5x − 4 ≤ 10 (h₀). Prove −2 ≤ x and x ≤ 7. The product of two negative real numbers is positive, as is the product of two positive real numbers.",
+  "lean": "by\n  -- Step 1\n  have hprod : (x + 2) * (x - 7) ≤ 0 := by nlinarith only [h₀]\n  -- Step 2\n  have hlo : -2 ≤ x := by\n    by_contra! h\n    have hs : x + 2 < 0 ∧ x - 7 < 0 := by constructor <;> linarith only [h]\n    -- Step 3\n    exact (not_lt_of_ge hprod) (mul_pos_of_neg_of_neg hs.1 hs.1)\n  -- Step 4\n  have hup : x ≤ 7 := by\n    by_contra! h\n    have hs : 0 < x + 2 ∧ 0 < x - 7 := by constructor <;> linarith only [h]\n    -- Step 5\n    exact (not_lt_of_ge hprod) (mul_pos hs.1 hs.2)\n  -- Step 6\n  exact ⟨hlo, hup⟩",
+  "english": "Step 1. Move 10 to the left and factor to obtain (x+2)(x−7) ≤ 0.\n\nStep 2. For the lower endpoint, suppose x < −2. Then both factors are negative: x+2 < 0 and x−7 < 0.\n\nStep 3. Multiply the negative quantities x+2 and x+2 to get (x+2)(x−7) > 0, contradicting Step 1. Hence −2 ≤ x.\n\nStep 4. For the upper endpoint, suppose x > 7. Then both factors are positive: x+2 > 0 and x−7 > 0.\n\nStep 5. Multiply the positive quantities x+2 and x−7 to get (x+2)(x−7) > 0, contradicting Step 1. Hence x ≤ 7.\n\nStep 6. Combine the lower and upper bounds.",
+  "rubric": {
+    "step": 3,
+    "reason": "Using x+2 twice only establishes positivity of (x+2)², which does not contradict the bound on (x+2)(x−7).",
+    "correction": "Use the negative sign of x−7 for the second factor. Then the positive product is precisely the one in Step 1.",
+    "alternatives": [
+      "Show directly that both factors of Step 1 are negative when x < −2 and use their signs to contradict the nonpositive product."
+    ]
+  },
+  "equivalence": "The lower endpoint argument multiplies the same signed quantity twice, but compares against the same mixed product in both drafts. Neither the upper branch nor the preceding sign deductions change."
+}

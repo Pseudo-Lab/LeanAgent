@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/amc12_2000_p11",
+  "key": "mini-amc12-2000-p11",
+  "source": "miniF2F",
+  "error_type": "nonzero premise for a different denominator",
+  "common": "Let a,b be nonzero real numbers (h₀), with ab = a−b (h₁). Prove a/b+b/a−ab = 2. `div_eq_iff` uses a nonzero denominator v to express u/v=w as u=wv.",
+  "lean": "by\n  -- Step 1\n  have heq : a = (a + 1) * b := by linear_combination -h₁\n  -- Step 2\n  have hdivb : a / b = a + 1 := (div_eq_iff h₀.1).2 heq\n  -- Step 3\n  have hdiva : b / a = 1 - b := (div_eq_iff h₀.1).2 (by linear_combination h₁)\n  -- Step 4\n  rw [hdivb, hdiva, h₁]\n  ring",
+  "english": "Step 1. Rewrite ab = a−b as a = (a+1)b.\n\nStep 2. Use a ≠ 0 to divide Step 1 by b and obtain a/b = a+1.\n\nStep 3. Rewrite ab = a−b as b = (1−b)a. With a ≠ 0, divide to obtain b/a = 1−b.\n\nStep 4. Substitute the two quotient formulas and ab = a−b. The expression (a+1)+(1−b)−(a−b) simplifies to 2.",
+  "rubric": {
+    "step": 2,
+    "reason": "The intended quotient divides by b, so the nonzero hypothesis required by this division is b ≠ 0. The cited a ≠ 0 concerns the other variable.",
+    "correction": "Derive a = (a+1)b as written and divide by b using the given b ≠ 0.",
+    "alternatives": [
+      "Divide ab = a−b by the nonzero b on both sides, obtaining a = a/b−1, then rearrange."
+    ]
+  },
+  "equivalence": "The equality and the quotient claim are identical, with the same nonzero premise about a supplied at a division whose intended denominator is b. The subsequent calculation uses the correctly stated formula."
+}

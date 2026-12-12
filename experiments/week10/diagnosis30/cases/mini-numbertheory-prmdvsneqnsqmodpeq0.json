@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/numbertheory_prmdvsneqnsqmodpeq0",
+  "key": "mini-numbertheory-prmdvsneqnsqmodpeq0",
+  "source": "miniF2F",
+  "error_type": "prime product rule used backwards",
+  "common": "Let n be an integer and p a prime natural number (h₀), viewed as an integer when used in divisibility or remainder. Prove p divides n if and only if the integer remainder of n² modulo p is zero. Write p ∣ t for ‘p divides t’. `Int.dvd_iff_emod_eq_zero` identifies p ∣ t with t % p = 0. A prime natural remains prime as an integer, and `Prime.dvd_mul` states p ∣ uv if and only if p ∣ u or p ∣ v. In Lean, `.mp` uses a biconditional from left to right, and `.mpr` uses it from right to left. If p ∣ n, then p ∣ nᵏ for each positive natural k.",
+  "lean": "by\n  -- Step 1\n  rw [← Int.dvd_iff_emod_eq_zero]\n  constructor\n  -- Step 2\n  · intro hd\n    exact dvd_pow hd (by decide)\n  -- Step 3\n  · intro hs\n    have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp h₀\n    -- Step 4\n    have hmul : (p : ℤ) ∣ n * n := by simpa only [pow_two] using hs\n    -- Step 5\n    have hfactor : (p : ℤ) ∣ n ∨ (p : ℤ) ∣ n := hprime.dvd_mul.mpr hmul\n    -- Step 6\n    exact hfactor.elim id id",
+  "english": "Step 1. Rewrite the zero remainder as p ∣ n² and prove the two directions of the resulting equivalence.\n\nStep 2. For the forward direction, from p ∣ n, use the positive exponent 2 to obtain p ∣ n².\n\nStep 3. For the reverse direction, assume p ∣ n². Regard the prime natural p as a prime integer.\n\nStep 4. Write n² = n·n, so the assumption is p ∣ n·n.\n\nStep 5. Use the prime product rule in the direction from factor divisibility to product divisibility to obtain p ∣ n or p ∣ n from Step 4.\n\nStep 6. Either disjunct of Step 5 gives p ∣ n.",
+  "rubric": {
+    "step": 5,
+    "reason": "The cited direction needs a factor-divisibility disjunction and concludes product divisibility. Step 4 supplies product divisibility and the proof needs the disjunction.",
+    "correction": "Apply the product-to-factor direction of the prime product rule to p ∣ n·n.",
+    "alternatives": [
+      "Invoke Euclid’s lemma on the square directly, observing that each of its factors is n."
+    ]
+  },
+  "equivalence": "Both proofs select the reverse implication of the same biconditional and give it precisely the product-divisibility assumption to derive precisely the factor disjunction."
+}
