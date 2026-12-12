@@ -22,7 +22,7 @@
 
 | 담당 | 진행할 내용 | 공유할 결과 |
 | --- | --- | --- |
-| 소미 | 벤치마크 제작, LeanAgent의 `AGENTS.md`·lazy loading을 중심으로 협업·오픈소스 기여 방식 기획 | Hugging Face 벤치마크 공개, 논문·블로그 |
+| 소미 | 벤치마크 제작, LeanAgent의 `AGENTS.md`와 필요 시 문맥 조회를 중심으로 협업·오픈소스 기여 방식 기획 | Hugging Face 벤치마크 공개, 논문·블로그 |
 | 채원 | Refactor 효율 재계산·평가 기준 아이디어 고도화, 통계 분야의 기여 도메인과 아이디어 탐색 | 논문·블로그 |
 | 성우 | OAI Math 저장소의 특화 도메인 리팩터링과 알고리즘 탐색 | 논문·블로그 |
 | 주원 | LeanAgent의 Agent Verification 성능 고도화·실험, 밀린 문서 정리 | 논문·블로그 |
@@ -52,3 +52,7 @@
 - [오프라인 발표자료](leanagent-week8-direction.html): 목표·협업 방식·저장소 운영에 대한 당시 논의 자료.
 - [11월 22일 업무 정리 원문](evidence/week8-direction/weekly-tasks-2026-11-22.html): 공통 활동, 개인별 담당과 일정.
 - [원본 위치와 파일 해시](evidence/week8-direction/provenance.json).
+
+## 후속 기획 · 2026-11-29
+
+- [문맥 조회 파일럿](../../wiki/context-loading.md): `AGENTS.md`와 LLM 위키를 이용하는 협업 방식, 문맥 제공 방식과 지침의 효과를 비교하는 벤치마크 계획.
