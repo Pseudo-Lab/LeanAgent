@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/aime_1983_p9",
+  "key": "mini-aime-1983-p9",
+  "source": "miniF2F",
+  "error_type": "wrong sign in the completing square",
+  "common": "Let x be real with 0 < x < π (h₀). Prove 12 ≤ (9x²(sin x)² + 4)/(x sin x). The sine function is positive on (0,π), the square of every real is nonnegative, and an inequality may be divided by a positive denominator without changing its direction. Lean’s `nlinarith only` normalizes the polynomial constraints from the listed premises.",
+  "lean": "by\n  -- Step 1\n  have hs : 0 < Real.sin x := Real.sin_pos_of_pos_of_lt_pi h₀.1 h₀.2\n  -- Step 2\n  have hp : 0 < x * Real.sin x := mul_pos h₀.1 hs\n  -- Step 3\n  have hnum : 12 * (x * Real.sin x) ≤ 9 * (x^2 * (Real.sin x)^2) + 4 := by\n    nlinarith only [sq_nonneg (3 * (x * Real.sin x) + 2)]\n  -- Step 4\n  exact (le_div_iff₀ hp).2 hnum",
+  "english": "Step 1. Use 0 < x < π to get sin x > 0.\n\nStep 2. Multiply x > 0 and sin x > 0 to obtain x sin x > 0.\n\nStep 3. Expand the nonnegative square (3x sin x+2)² and rearrange to obtain 12x sin x ≤ 9x²(sin x)²+4.\n\nStep 4. Divide the inequality in Step 3 by the positive x sin x from Step 2. This gives the desired inequality.",
+  "rubric": {
+    "step": 3,
+    "reason": "The plus square has mixed term +12x sin x, which gives the lower bound −12x sin x ≤ 9x²(sin x)²+4. It does not yield the claimed lower bound by expansion and rearrangement.",
+    "correction": "Use the nonnegative square (3x sin x−2)², whose mixed term is −12x sin x.",
+    "alternatives": [
+      "Use (2−3x sin x)² ≥ 0, whose expansion is the same.",
+      "Apply AM–GM to 9(x sin x)² and 4, using x sin x > 0 to simplify the square root to 6x sin x."
+    ]
+  },
+  "equivalence": "The premise in each flawed Step 3 is only the nonnegativity of the plus square. The coefficient, asserted inequality and positive divisor used later are identical."
+}

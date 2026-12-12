@@ -15,6 +15,8 @@ Lean 도구 연결과 검증 피드백을 이용한 증명 생성·오류 분석
 
 ## 공유 자료
 
+- Week 10 · [초기 하네스와 실험 재현](../../../experiments/week10/README.md) · [프로토타입 발표](week10-agent-prototype.html)
+
 | 발표자 | 주제 | 대표 자료 | 자료 폴더 |
 | --- | --- | --- | --- |
 | 정소미 | Lean Refactor의 수정·검증·교정 반복 구조, Warm-up 실험을 함께 담은 발표 | [공유 슬라이드](../refactoring/warmup/정소미/presentation.html) · [논문 분석](정소미/report.md) | [정소미](정소미/README.md) |

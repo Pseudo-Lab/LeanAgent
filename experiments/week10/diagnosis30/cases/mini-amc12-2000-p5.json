@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/amc12_2000_p5",
+  "key": "mini-amc12-2000-p5",
+  "source": "miniF2F",
+  "error_type": "wrong absolute-value branch",
+  "common": "Let x,p be real. Assume x < 2 (h₀) and |x−2| = p (h₁). Prove x−p = 2−2p. For real t, `abs_of_nonpos` gives |t| = −t from t ≤ 0, and `abs_of_nonneg` gives |t| = t from 0 ≤ t.",
+  "lean": "by\n  -- Step 1\n  have hneg : x - 2 < 0 := by linarith only [h₀]\n  -- Step 2\n  have habs : |x - 2| = -(x - 2) := abs_of_nonneg (le_of_lt hneg)\n  -- Step 3\n  have hp : -(x - 2) = p := habs.symm.trans h₁\n  -- Step 4\n  linarith only [hp]",
+  "english": "Step 1. Subtract 2 from x < 2 to obtain x−2 < 0.\n\nStep 2. Use the nonnegative-input branch of the absolute value with x−2 ≤ 0 from Step 1 to conclude |x−2| = −(x−2).\n\nStep 3. Combine Step 2 with |x−2| = p to get −(x−2) = p.\n\nStep 4. Rearrange −(x−2) = p to obtain x−p = 2−2p.",
+  "rubric": {
+    "step": 2,
+    "reason": "The nonnegative-input rule requires 0 ≤ x−2 and gives |x−2| = x−2. The available sign is x−2 < 0.",
+    "correction": "Apply the nonpositive-input rule with x−2 ≤ 0 to get |x−2| = −(x−2).",
+    "alternatives": [
+      "Apply the strict negative-input version |t| = −t with t = x−2 and x−2 < 0.",
+      "Compute |x−2| = 2−x by the definition of absolute value on a negative real."
+    ]
+  },
+  "equivalence": "Both proofs weaken the negative sign to x−2 ≤ 0 and use the very same wrong nonnegative branch to try to establish the negative expression. The asserted equation is stable for the next step."
+}

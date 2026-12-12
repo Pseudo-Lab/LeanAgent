@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/amc12b_2002_p6",
+  "key": "mini-amc12b-2002-p6",
+  "source": "miniF2F",
+  "error_type": "wrong nonzero factor",
+  "common": "Let a,b be nonzero real numbers (h₀), and assume t² + at + b = (t−a)(t−b) for every real t (h₁). Prove a = 1 and b = −2. For real u,v, `mul_eq_zero` gives u = 0 or v = 0 from uv = 0, and `resolve_left` removes the first alternative when it is ruled out.",
+  "lean": "by\n  -- Step 1\n  have hconst : b = a * b := by simpa using h₁ 0\n  -- Step 2\n  have hfactor : b * (a - 1) = 0 := by linear_combination -hconst\n  -- Step 3\n  have hone : a - 1 = 0 := (mul_eq_zero.mp hfactor).resolve_left h₀.1\n  -- Step 4\n  have ha : a = 1 := by linarith only [hone]\n  -- Step 5\n  have hb : b = -2 := by\n    have hv := h₁ 1\n    rw [ha] at hv\n    linarith only [hv]\n  -- Step 6\n  exact ⟨ha, hb⟩",
+  "english": "Step 1. Set t = 0 to obtain b = ab.\n\nStep 2. Rearrange and factor Step 1 to obtain b(a−1) = 0.\n\nStep 3. By the zero-product rule, Step 2 gives b = 0 or a−1 = 0. Rule out b = 0 using a ≠ 0, leaving a−1 = 0.\n\nStep 4. Solve a−1 = 0 to get a = 1.\n\nStep 5. Use t = 1 and a = 1 in the given polynomial identity, which reduces to 2+b = 0. Thus b = −2.\n\nStep 6. Combine a = 1 and b = −2.",
+  "rubric": {
+    "step": 3,
+    "reason": "The first alternative concerns b, so the hypothesis a ≠ 0 does not rule it out.",
+    "correction": "Use the given b ≠ 0 to eliminate b = 0 and deduce a−1 = 0.",
+    "alternatives": [
+      "Cancel the factor b from b(a−1) = 0 using b ≠ 0.",
+      "Cancel b directly from b = ab using b ≠ 0 to get a = 1."
+    ]
+  },
+  "equivalence": "The product and both disjuncts agree. In each draft the first nonzero hypothesis, concerning a, is used to eliminate the b = 0 branch."
+}

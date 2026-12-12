@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_116",
+  "key": "mini-mathd-algebra-116",
+  "source": "miniF2F",
+  "error_type": "incorrect elimination multiplier",
+  "common": "Let k and x be real. Assume x = (13 − √131)/4 (h₀) and 2x² − 13x + k = 0 (h₁). Prove k = 19/4. Here √ is the nonnegative real square root, and (√t)² = t for t ≥ 0. In Lean, `linear_combination` combines equalities by the indicated weights and normalizes their polynomial expressions.",
+  "lean": "by\n  -- Step 1\n  have hshift : 4 * x - 13 = -Real.sqrt 131 := by linarith only [h₀]\n  -- Step 2\n  have hs : (4 * x - 13)^2 = 131 := by rw [hshift, neg_sq, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 131)]\n  -- Step 3\n  have hp : 16 * x^2 - 104 * x + 169 = 131 := by linear_combination hs\n  -- Step 4\n  have hk : 8 * k = 38 := by linear_combination 4 * h₁ - hp\n  -- Step 5\n  linarith only [hk]",
+  "english": "Step 1. Rearrange x = (13 − √131)/4 to get 4x − 13 = −√131.\n\nStep 2. Square both sides of Step 1, using (−√131)² = (√131)² = 131, to get (4x − 13)² = 131.\n\nStep 3. Expand the square in Step 2 to get 16x² − 104x + 169 = 131.\n\nStep 4. Subtract the equality in Step 3 from four times 2x² − 13x + k = 0. This gives 8k = 38.\n\nStep 5. Divide 8k = 38 by 8 to get k = 19/4.",
+  "rubric": {
+    "step": 4,
+    "reason": "Four copies of h₁ leave a nonzero quadratic contribution after subtracting Step 3 and supply only 4k.",
+    "correction": "Use eight copies of h₁ before subtracting Step 3. This eliminates both x terms and gives 8k = 38.",
+    "alternatives": [
+      "Rescale the expanded square equality by 1/8 and subtract that from h₁, obtaining k = 19/4 directly.",
+      "Show the full noncancelling expression for the factor 4, then replace it with a correctly scaled subtraction."
+    ]
+  },
+  "equivalence": "Both drafts subtract the same expanded square equation from exactly four copies of h₁ and claim the same equation 8k = 38. The repair changes the multiplier in that single elimination."
+}

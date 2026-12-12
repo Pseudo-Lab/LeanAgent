@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/induction_ineq_nsqlefactn",
+  "key": "mini-induction-ineq-nsqlefactn",
+  "source": "miniF2F",
+  "error_type": "wrong multiplier in induction bound",
+  "common": "Let n be a natural number with n ≥ 4 (h₀). Prove n² ≤ n!, where n! is `n.factorial` in Lean and (n+1)! = (n+1)n!. `Nat.le_induction` permits induction from 4 upward, and `Nat.mul_le_mul_left m` multiplies the two sides of a natural-number inequality by the same factor m on the left.",
+  "lean": "by\n  -- Step 1\n  induction n, h₀ using Nat.le_induction with\n  | base => decide\n  -- Step 2\n  | succ n hn ih =>\n    have hsmall : n + 1 ≤ n^2 := by nlinarith only [hn, Nat.zero_le n]\n    -- Step 3\n    have hprod : (n + 1)^2 ≤ (n + 1) * n^2 := by\n      simpa only [pow_two] using Nat.mul_le_mul_left n hsmall\n    -- Step 4\n    have hfac : (n + 1) * n^2 ≤ (n + 1) * n.factorial := Nat.mul_le_mul_left (n + 1) ih\n    -- Step 5\n    simpa only [Nat.factorial_succ] using hprod.trans hfac",
+  "english": "Step 1. Induct from n = 4. The base case is 4² = 16 ≤ 24 = 4!.\n\nStep 2. For the successor step, let n ≥ 4 and assume n² ≤ n!. From n ≥ 4 obtain n+1 ≤ n².\n\nStep 3. Multiply n+1 ≤ n² by n and write the product on the left as a square. This gives (n+1)² ≤ (n+1)n².\n\nStep 4. Multiply the induction hypothesis n² ≤ n! by n+1 to obtain (n+1)n² ≤ (n+1)n!.\n\nStep 5. Chain the bounds in Steps 3 and 4 and identify (n+1)n! as (n+1)! to complete induction.",
+  "rubric": {
+    "step": 3,
+    "reason": "Multiplying by n gives n(n+1) ≤ n·n². Neither side has the multiplier n+1 required by the claimed inequality.",
+    "correction": "Multiply n+1 ≤ n² by n+1 to obtain the claimed inequality.",
+    "alternatives": [
+      "Multiply the induction hypothesis by n+1 first, then justify (n+1)² ≤ (n+1)n² by n+1 ≤ n² and monotonicity.",
+      "Derive the displayed bound directly from n ≥ 4, for instance by factoring the difference as (n+1)(n²−n−1)."
+    ]
+  },
+  "equivalence": "Both faulty drafts multiply both sides of the same bound by n instead of n+1 and claim the same squared inequality. Both use the identical induction hypothesis in the untouched next step."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "arena/F058",
+  "key": "final-f058",
+  "source": "Final",
+  "error_type": "endpoint reversal",
+  "common": "Let π denote the usual circle constant. Prove that 22/7 − π is the definite real integral from 0 to 1 of x⁴(1−x)⁴/(1+x²). All integrals here are real interval integrals. `integral_one_div_one_add_sq` with endpoints `a` and `b` evaluates the integral of 1/(1+x²) from a to b as arctan(b) − arctan(a). `integral_sub` and `integral_const_mul` are interval integral linearity for subtraction and constant factors.",
+  "lean": "by\n  -- Step 1\n  have hdiv (x : ℝ) : x^4 * (1 - x)^4 / (1 + x^2) =\n      (x^6 - 4*x^5 + 5*x^4 - 4*x^2 + 4) - 4 / (1 + x^2) := by\n    field_simp\n    <;> ring\n  -- Step 2\n  have hsplit : (∫ x in (0:ℝ)..1, x^4 * (1-x)^4 / (1+x^2)) =\n      (∫ x in (0:ℝ)..1, x^6 - 4*x^5 + 5*x^4 - 4*x^2 + 4) -\n        4 * (∫ x in (0:ℝ)..1, 1 / (1+x^2)) := by\n    have hp : Continuous (fun x : ℝ => x^6 - 4*x^5 + 5*x^4 - 4*x^2 + 4) := by fun_prop\n    have hr : Continuous (fun x : ℝ => 4 / (1+x^2)) := by\n      exact continuous_const.div (by fun_prop) (fun x => by positivity)\n    have hf : (fun x : ℝ => 4 / (1+x^2)) = (fun x => 4 * (1 / (1+x^2))) := by\n      funext x\n      rw [mul_one_div]\n    simp_rw [hdiv]\n    rw [intervalIntegral.integral_sub (hp.intervalIntegrable _ _) (hr.intervalIntegrable _ _),\n      hf, intervalIntegral.integral_const_mul]\n  -- Step 3\n  have hpoly : (∫ x in (0:ℝ)..1, x^6 - 4*x^5 + 5*x^4 - 4*x^2 + 4) =\n      22/7 := by\n    norm_num [integral_id, mul_comm]\n  -- Step 4\n  have harctan : (∫ x in (0:ℝ)..1, 1 / (1+x^2)) = Real.arctan 1 - Real.arctan 0 :=\n    integral_one_div_one_add_sq (a := 1) (b := 0)\n  -- Step 5\n  rw [hsplit, hpoly, harctan, Real.arctan_one, Real.arctan_zero]\n  ring",
+  "english": "Step 1. By polynomial division, x⁴(1−x)⁴/(1+x²) = (x⁶−4x⁵+5x⁴−4x²+4) − 4/(1+x²). This follows on multiplying by 1+x², which is positive for every real x.\n\nStep 2. By continuity both terms are integrable. By linearity the desired integral on [0,1] is the integral of x⁶−4x⁵+5x⁴−4x²+4 minus four times the integral of 1/(1+x²), both on [0,1].\n\nStep 3. Termwise polynomial integration on [0,1] gives 1/7−4/6+5/5−4/3+4 = 22/7 for the polynomial integral.\n\nStep 4. The integral of 1/(1+x²) from 0 to 1 is arctan(1)−arctan(0), by applying the arctangent integration rule with lower endpoint 1 and upper endpoint 0.\n\nStep 5. Substitute the two integral values and use arctan(1)=π/4 and arctan(0)=0. The result is 22/7−π.",
+  "rubric": {
+    "step": 4,
+    "reason": "The chosen lower and upper endpoints are reversed. The rule with lower endpoint 1 and upper endpoint 0 evaluates the oppositely oriented integral and produces arctan(0)−arctan(1).",
+    "correction": "Apply the rule with lower endpoint 0 and upper endpoint 1 to evaluate the given integral as arctan(1)−arctan(0).",
+    "alternatives": [
+      "Evaluate the antiderivative arctan(x) at 1 and subtract its value at 0.",
+      "Evaluate the integral from 1 to 0 and negate it using orientation reversal."
+    ]
+  },
+  "equivalence": "Steps 1–5 align division, linearity, polynomial integration, the two-endpoint arctangent theorem, and final substitution. Only the ordered pair of actual arguments to the integration rule is reversed. The target integral and claimed endpoint difference remain the same in both drafts. The clean argument supplies the two endpoints in their stated order."
+}

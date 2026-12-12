@@ -1,0 +1,18 @@
+{
+  "id": "minif2f/mathd_numbertheory_37",
+  "key": "mini-mathd-numbertheory-37",
+  "source": "miniF2F",
+  "error_type": "quotient used as remainder",
+  "common": "Prove lcm(9999, 100001) = 90900909 for natural numbers. The notation a % b is the remainder on dividing a by b. Adding a multiple of b preserves the remainder modulo b, and `Nat.mod_eq_of_lt` gives r % b = r for r < b. `Nat.gcd_rec a b` states gcd(a,b) = gcd(b % a,a), and gcd(0,b) = b. For these positive inputs, lcm(a,b) = (ab)/gcd(a,b), where the division is exact.",
+  "lean": "by\n  -- Step 1\n  have hdecomp : 100001 = 9999 * 10 + 11 := by norm_num\n  -- Step 2\n  have hrem : 100001 % 9999 = 11 := by\n    calc\n      100001 % 9999 = (9999 * 10 + 11) % 9999 := congrArg (fun t : ℕ => t % 9999) hdecomp\n      _ = 11 % 9999 := Nat.mul_add_mod_self_left 9999 10 11\n      -- Step 3\n      _ = 11 := Nat.mod_eq_of_lt (show 10 < 9999 by norm_num)\n  -- Step 4\n  have hnext : 9999 % 11 = 0 := by norm_num\n  -- Step 5\n  have hgcd : Nat.gcd 9999 100001 = 11 := by\n    rw [Nat.gcd_rec 9999 100001, hrem, Nat.gcd_rec 11 9999, hnext, Nat.gcd_zero_left]\n  -- Step 6\n  rw [Nat.lcm_eq_mul_div, hgcd]",
+  "english": "Step 1. Express 100001 as 9999·10+11.\n\nStep 2. Take Step 1 modulo 9999 and remove the multiple 9999·10. This reduces 100001 % 9999 to 11 % 9999.\n\nStep 3. Use 10 < 9999 and the small-remainder rule to conclude 11 % 9999 = 11.\n\nStep 4. Divide 9999 by 11 to get remainder 0.\n\nStep 5. Apply Euclidean recursion and Steps 3 and 4 to reduce gcd(9999,100001) to gcd(11,9999), then to gcd(0,11) = 11.\n\nStep 6. Use lcm(a,b) = ab/gcd(a,b) and Step 5 to evaluate (9999·100001)/11 = 90900909.",
+  "rubric": {
+    "step": 3,
+    "reason": "The inequality about 10 justifies 10 % 9999 = 10. The actual remaining input to the modulus is 11, whereas 10 is the quotient in Step 1.",
+    "correction": "Apply the small-remainder rule to 11 < 9999 to get 11 % 9999 = 11.",
+    "alternatives": [
+      "Use the division algorithm directly on 100001 = 9999·10+11 with 0 ≤ 11 < 9999 to get remainder 11."
+    ]
+  },
+  "equivalence": "Both drafts feed exactly 10 < 9999 to the same small-remainder identity while asserting the equality for 11. They use the same preceding division data and subsequent gcd and lcm computations."
+}

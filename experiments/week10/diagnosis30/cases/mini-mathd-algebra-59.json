@@ -1,0 +1,19 @@
+{
+  "id": "minif2f/mathd_algebra_59",
+  "key": "mini-mathd-algebra-59",
+  "source": "miniF2F",
+  "error_type": "injectivity at the wrong base",
+  "common": "Let b be real and suppose 4ᵇ + 2³ = 12 (h₀), where 4ᵇ is the real power of a positive base with real exponent. Prove b = 1. For any real c > 1, `Real.strictMono_rpow_of_base_gt_one` says t ↦ cᵗ is strictly increasing and therefore injective.",
+  "lean": "by\n  -- Step 1\n  have hp : (4 : ℝ)^b = 4 := by linarith only [h₀]\n  -- Step 2\n  have hunit : (4 : ℝ)^(1 : ℝ) = 4 := Real.rpow_one 4\n  -- Step 3\n  have heq : (4 : ℝ)^b = (4 : ℝ)^(1 : ℝ) := hp.trans hunit.symm\n  -- Step 4\n  exact (Real.strictMono_rpow_of_base_gt_one (by norm_num : (1 : ℝ) < 5)).injective heq",
+  "english": "Step 1. Subtract 2³ = 8 from both sides to get 4ᵇ = 4.\n\nStep 2. Use the exponent-one rule to write 4¹ = 4.\n\nStep 3. Combine Steps 1 and 2 to get 4ᵇ = 4¹.\n\nStep 4. Since 5 > 1, use injectivity of t ↦ 5ᵗ on Step 3 to conclude b = 1.",
+  "rubric": {
+    "step": 4,
+    "reason": "Step 3 equates two outputs of t ↦ 4ᵗ. Injectivity for t ↦ 5ᵗ takes an equality with base 5 and does not apply to these outputs.",
+    "correction": "Use injectivity of t ↦ 4ᵗ, justified by 4 > 1, on 4ᵇ = 4¹.",
+    "alternatives": [
+      "Take real logarithms of the two positive powers, obtaining b log(4) = log(4), and cancel log(4) ≠ 0.",
+      "Use strict monotonicity with base 4 to rule out b < 1 and b > 1."
+    ]
+  },
+  "equivalence": "Both drafts select base 5 by the same true positivity comparison, then apply injectivity of that exponential to the same base-4 equality."
+}
