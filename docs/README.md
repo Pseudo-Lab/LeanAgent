@@ -6,6 +6,7 @@
 
 | 주차 | 날짜 | 공유 주제 | 자료 |
 | --- | --- | --- | --- |
+| Week 10 | 2026-12-06 | Lean 오류 진단과 증명 수정 실험, Mathematics in Lean 번역 스터디 | [모임 목차](meetings/2026-12-06-week10/README.md) · [실험 발표자료](research/verifier-guided-agent/week10-agent-prototype.html) · [번역 스터디](research/translation/week10-study-slides.html) · [용어집](research/translation/glossary.md) |
 | Week 8 | 2026-11-22 | 오프라인 회고와 프로젝트 목표·협업·저장소 운영 방향 | [모임 목차](meetings/2026-11-22-direction/README.md) · [발표자료](research/refactoring/leanagent-week8-direction.html) · [결정 사항과 담당·일정](research/refactoring/leanagent-week8-decisions.md) |
 | Week 7 | 2026-11-15 | 휴식 | — |
 | Week 6 | 2026-11-08 | 본선 60문제 통합, 탐색·전략 비교와 담당 문제 검증 | [모임 목차](meetings/2026-11-08-week6/README.md) · [팀 실험 발표자료](research/refactoring/arena-week6-experiments.html) |
