@@ -19,6 +19,12 @@
   <a href="https://github.com/Pseudo-Lab/LeanAgent/pulls"><img src="https://img.shields.io/github/issues-pr/Pseudo-Lab/LeanAgent" alt="GitHub pull requests"></a>
 </p>
 
+## 연구 동료로 시작하기
+
+Claude Code 또는 Codex로 이 저장소를 열고 **“LeanAgent 부등식 예제를 내 연구실로 복사해서 지난 결론과 다음 질문을 설명해 줘”**라고 요청해 보세요. 한 에이전트가 연구 목표를 확인하고, 전략을 선택하고, Lean 검증 결과를 해석합니다. 연구 기록은 각자의 로컬 연구실에 남습니다.
+
+[첫 연구와 세션 재개](laboratory/README.md) · [연구 루프](laboratory/LOOP.md) · [연구 철학](PHILOSOPHY.md) · [로드맵](ROADMAP.md)
+
 ## 🔍 프로젝트 소개
 
 수학 문제를 푸는 AI가 제시한 증명은 어떻게 실제로 검증할 수 있을까요?

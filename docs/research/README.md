@@ -16,6 +16,7 @@
 
 ## 프로젝트 운영과 공통 활동
 
+- [Research Methodology · 연구가 막혔을 때 수학자들은 어떻게 했을까?](research-methodology.md) — 여섯 사례와 원문 출처, LeanAgent의 다음 행동을 정하기 위한 질문.
 - [Week 8 오프라인 발표자료 (HTML)](refactoring/leanagent-week8-direction.html): 대회 이후 목표, 협업 방식과 저장소 운영 방향.
 - [Week 8 모임 결정 사항](refactoring/leanagent-week8-decisions.md): Mathematics in Lean 번역, 커뮤니티 기여 절차, 저장소별 역할, 개인별 연구와 당시 정한 일정.
 
