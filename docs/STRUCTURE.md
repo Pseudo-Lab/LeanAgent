@@ -10,6 +10,9 @@ LeanAgent의 발표·연구 자료를 작성하거나 정리하는 사람과 에
 docs/
 ├── README.md                              전체 자료 목차
 ├── STRUCTURE.md                           폴더·파일명 지침
+├── wiki/
+│   ├── README.md                          작업별 요약과 원본 링크
+│   └── context-loading.md                  문맥 조회 작업 방식과 평가 계획
 ├── meetings/
 │   └── YYYY-MM-DD-topic/
 │       └── README.md                      해당 모임 발표자료 링크
@@ -39,6 +42,7 @@ Warm-up의 세트 이름은 `warmup`입니다. 여러 주차에 걸쳐 같은 �
 
 | 자료 유형 | 저장 위치 |
 | --- | --- |
+| 프로젝트 LLM 위키·문맥 조회 계획 | `docs/wiki/` |
 | 대회용 에이전트 공통 설계·개요 | `docs/research/refactoring/<주제>.html` 또는 `<주제>.md`; Refactoring 목차에서 연결 |
 | 논문 조사·분야별 발표 | `docs/research/<분야>/<발표자>/` |
 | Warm-up 발표·문제 풀이 | `docs/research/refactoring/warmup/<발표자>/` |
